@@ -1,7 +1,7 @@
 import { H, W, clamp } from '../core/constants.js?h=cac072f25f71f353';
 import { wrappedDelta } from '../geometry/strokes.js?h=99927a141af06378';
 import { ballSoftness, beginPairRecovery, constrain, detachPairContact, hasSoftContact, radius } from './ball-body.js?h=214752e05a5a4f43';
-import { flashBall } from '../model/collision-flash.js?h=c2eee6b6dc9cbff6';
+import { flashBall } from '../model/collision-flash.js?h=1b192190b9e313bc';
 import { releaseBallShape, solveCompression } from './springs.js?h=2ab512c44aaf25fd';
 
 // Two deformable balls share one normal contact spring. Their individual

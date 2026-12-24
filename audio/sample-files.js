@@ -1,4 +1,4 @@
-import { sounds } from './patches.js?h=23757306d5797967';
+import { sounds } from './patches.js?h=3fe9c8a8a1a37b76';
 import { decodeSampleBytes, normalizeSample } from './wav.js?h=9b5c3663a114006f';
 import { audioEvents, music } from '../core/bridge.js?h=680d3db0c957a147';
 
@@ -15,7 +15,7 @@ function setDrumSample(i,slot,buffer,name='sample'){
  const sound=sounds[i];
  if(!buffer||!buffer.length){sound.drumSamples[slot]=null;sound.drum.slots[slot].name='';return null;}
  const sample=normalizeSample(buffer),s=sound.drum.slots[slot];
- sound.drumSamples[slot]=sample;s.name=String(name).replace(/\.[^.]+$/,'');Object.assign(s,{start:0,end:1,length:0});
+ sound.drumSamples[slot]=sample;s.name=String(name).replace(/\.[^.]+$/,'');Object.assign(s,{start:0,end:1,length:0});delete s.gated;
  audioEvents.resetViewport(i);return sample;
 }
 
@@ -30,7 +30,7 @@ function setDrumSlices(i,buffer,name,boundaries,normalized=false){
  const sound=sounds[i],sample=normalized?buffer:normalizeSample(buffer),base=sliceBaseName(name);
  sound.drum.slots.forEach((s,slot)=>{
   sound.drumSamples[slot]=sample;s.name=`${base} [${slot+1}]`;
-  Object.assign(s,{start:boundaries[slot],end:boundaries[slot+1],length:0});
+  Object.assign(s,{start:boundaries[slot],end:boundaries[slot+1],length:0});delete s.gated;
  });
  audioEvents.resetViewport(i);return sample;
 }

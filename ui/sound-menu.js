@@ -1,16 +1,16 @@
-import { stopPreview } from '../audio/preview.js?h=d6dd58c2daf5b634';
-import { readInstrument } from '../audio/patches.js?h=23757306d5797967';
-import { setInstrumentType } from '../audio/parameters.js?h=aba471304740fbab';
-import { setBallSample } from '../audio/sample-files.js?h=bda3f85803c66706';
+import { stopPreview } from '../audio/preview.js?h=a56d4d65a8612364';
+import { readInstrument } from '../audio/patches.js?h=3fe9c8a8a1a37b76';
+import { setInstrumentType } from '../audio/parameters.js?h=cae7b42db1c1fe7a';
+import { setBallSample } from '../audio/sample-files.js?h=078ae3af66a9ba33';
 import { decodeSampleBytes, sampleWav } from '../audio/wav.js?h=9b5c3663a114006f';
 import { uiUpdates } from '../core/bridge.js?h=680d3db0c957a147';
 import { ballState } from '../model/balls.js?h=7b3601d915f3b083';
-import { applyDrumKit, loadDrumKit, saveDrumKit } from '../storage/drum-kits.js?h=c5f72630c9e15e6e';
-import { applyInstrumentPreset, deleteInstrumentPreset, loadInstrumentPreset, presetEntry, readPresetSample, readPresets, saveInstrumentPreset } from '../storage/presets.js?h=8755c65137c124df';
-import { deleteLibraryKit, deleteLibrarySample, listLibraryKits, listLibrarySamples, readLibrarySample } from '../storage/sample-library.js?h=ad9de648c4edaad6';
-import { listSamulisSounds, readSamulisKit, readSamulisPreset, readSamulisSample } from '../storage/samulis-sounds.js?h=cb5e0301aebafa76';
-import { loadingBoxes, renderSoundBoxes, resetSaveTarget, saveTarget } from './sound-lists.js?h=a8a4ba71647ef935';
-import { deleteSamulis, moveToKaarna, moveToSamulis, samulisWritable, writeSamulisKit, writeSamulisPreset } from '../storage/sound-transfer.js?h=ccb13384a18ab4a1';
+import { applyDrumKit, loadDrumKit, saveDrumKit } from '../storage/drum-kits.js?h=5d36a5e282962b1a';
+import { applyInstrumentPreset, deleteInstrumentPreset, loadInstrumentPreset, presetEntry, readPresetSample, readPresets, saveInstrumentPreset } from '../storage/presets.js?h=77d38f956d84b730';
+import { deleteLibraryKit, deleteLibrarySample, listLibraryKits, listLibrarySamples, readLibrarySample } from '../storage/sample-library.js?h=6a1a810813ef8108';
+import { listSamulisSounds, readSamulisKit, readSamulisPreset, readSamulisSample } from '../storage/samulis-sounds.js?h=1d8ff28f13174723';
+import { askNewName, loadingBoxes, renderSoundBoxes, resetSaveTarget, saveTarget } from './sound-lists.js?h=9f47c8f2f67e2bb6';
+import { deleteSamulis, moveToKaarna, moveToSamulis, samulisWritable, writeSamulisKit, writeSamulisPreset } from '../storage/sound-transfer.js?h=2abb0db22b5edca8';
 import { viewState } from './session.js?h=2aaf0cef49ae6621';
 import { $, placeMenu } from './svg.js?h=02bc7a6934c5b6a0';
 
@@ -112,10 +112,12 @@ function bindSoundMenuEvents(){
 for(const button of document.querySelectorAll('#sound-menu .menu-types button'))button.onclick=()=>switchSoundType(button.dataset.type);
 $('sound-save').onclick=async()=>{
  const ball=menuBall,sound=readInstrument(ball),drum=sound.type==='drum';
- const name=prompt(drum?'Kit name':'Sound name',currentName(sound)||'')?.trim();if(!name)return;
+ const samuli=saveTarget($('sound-save-target'))==='samuli';
  try{
+  const taken=samuli?(await listSamulisSounds()).filter(e=>drum?e.type==='kit':e.type==='preset'&&e.soundType===sound.type):drum?await listLibraryKits():readPresets().filter(p=>p.sound?.type===sound.type);
+  const name=askNewName(drum?'New kit name':'New sound name',taken.map(e=>e.name));if(!name)return;
   const gate=ballState.balls[ball].settings.gate;
-  if(saveTarget($('sound-save-target'))==='samuli'){
+  if(samuli){
    if(drum){await writeSamulisKit(name,sound.drum,sound.drumSamples);sound.drum.name=name;}
    else{const entry=presetEntry(ball,name,gate);await writeSamulisPreset(entry,sound.type==='sample'&&sound.sample?sampleWav(sound.sample):null);sound.name=name;}
    await refreshPresetMenu();uiUpdates.status(drum?'kit saved to SAMULIS KITS':'sound saved to SAMULIS SOUNDS');return;

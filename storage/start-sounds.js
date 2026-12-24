@@ -1,12 +1,13 @@
-import { factorySampler, sounds } from '../audio/patches.js?h=23757306d5797967';
-import { normalizeDrumKit } from '../audio/drum-kit.js?h=60cb442af62a91a3';
-import { setBallSample } from '../audio/sample-files.js?h=bda3f85803c66706';
+import { sounds } from '../audio/patches.js?h=3fe9c8a8a1a37b76';
+import { normalizeDrumKit } from '../audio/drum-kit.js?h=f53f73627fecb76b';
+import { setBallSample } from '../audio/sample-files.js?h=078ae3af66a9ba33';
 import { audioEvents } from '../core/bridge.js?h=680d3db0c957a147';
 import { scene } from '../model/scene.js?h=d219b17088bd9ddc';
-import { applyDrumKit, loadDrumKit } from './drum-kits.js?h=c5f72630c9e15e6e';
-import { applyInstrumentPreset, loadInstrumentPreset, readPresets } from './presets.js?h=8755c65137c124df';
-import { listLibraryKits, listLibrarySamples, readLibraryKit, readLibrarySample } from './sample-library.js?h=ad9de648c4edaad6';
-import { listSamulisSounds, readSamulisKit, readSamulisPreset, readSamulisSample } from './samulis-sounds.js?h=cb5e0301aebafa76';
+import { applyDrumKit, loadDrumKit } from './drum-kits.js?h=5d36a5e282962b1a';
+import { applyInstrumentPreset, loadInstrumentPreset, readPresets } from './presets.js?h=77d38f956d84b730';
+import { defaultSampler } from './defaults.js?h=af0f743030d3da9b';
+import { listLibraryKits, listLibrarySamples, readLibraryKit, readLibrarySample } from './sample-library.js?h=6a1a810813ef8108';
+import { listSamulisSounds, readSamulisKit, readSamulisPreset, readSamulisSample } from './samulis-sounds.js?h=1d8ff28f13174723';
 
 // An app that opens with an empty drawing gets a random sampler sound and a
 // random drum kit from both boxes (KAARNA's own and SAMULI's). Only a sound
@@ -26,7 +27,7 @@ function remember(values){try{localStorage.setItem(STORAGE,JSON.stringify({...ea
 // A preset from an earlier start must not leave its settings on this sample.
 function plainSample(ball,buffer,name){
  if(!buffer)return null;
- sounds[ball].sampler=factorySampler();sounds[ball].name='';return setBallSample(ball,buffer,name);
+ sounds[ball].sampler=defaultSampler();sounds[ball].name='';return setBallSample(ball,buffer,name);
 }
 
 // The rows of both boxes: name and kind, how to load one, and for a kit the
@@ -45,7 +46,7 @@ async function choices(type){
 
 async function untouched(type,sound,list){
  if(earlier()[type]===signature[type](sound))return true;
- if(type==='sample')return !sound.name&&list.some(row=>row.plain&&row.name===sound.sampleName)&&text(sound.sampler)===text(factorySampler());
+ if(type==='sample')return !sound.name&&list.some(row=>row.plain&&row.name===sound.sampleName)&&text(sound.sampler)===text(defaultSampler());
  for(const row of list)if(row.name===sound.drum.name){
   const data=await row.kit().catch(()=>null);
   if(data&&text(normalizeDrumKit({...data.kit,name:data.name}))===text(sound.drum))return true;

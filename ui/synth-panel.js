@@ -1,11 +1,11 @@
 import { N_WAVE } from '../audio/oscillator.js?h=bb458175414a7742';
-import { initializeArtworkDefaults, makeSound, readInstrument } from '../audio/patches.js?h=23757306d5797967';
-import { editEnvelopePoint, setSynthParameter, setSynthWaveform } from '../audio/parameters.js?h=aba471304740fbab';
+import { initializeArtworkDefaults, makeSound, readInstrument } from '../audio/patches.js?h=3fe9c8a8a1a37b76';
+import { editEnvelopePoint, setSynthParameter, setSynthWaveform } from '../audio/parameters.js?h=cae7b42db1c1fe7a';
 import { uiActions, uiUpdates } from '../core/bridge.js?h=680d3db0c957a147';
 import { clamp } from '../core/constants.js?h=cac072f25f71f353';
-import { changeBall } from '../model/ball-controls.js?h=d15b50716c11fb7a';
+import { changeBall } from '../model/ball-controls.js?h=93215208da7da2a5';
 import { ballState, defaultProp } from '../model/balls.js?h=7b3601d915f3b083';
-import { awaken, dragHit, drawingInputAllowed, encodeValue, makeHit, range } from './controls.js?h=d590fb4c9117d9ee';
+import { awaken, dragHit, drawingInputAllowed, encodeValue, makeHit, range } from './controls.js?h=4875b6e09e90a9bc';
 import { xy } from './coordinates.js?h=5eb520c557ca7699';
 import { adsrPath } from './envelope.js?h=bc56d8cae8d989b6';
 import { viewState, views } from './session.js?h=2aaf0cef49ae6621';

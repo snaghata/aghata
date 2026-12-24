@@ -1,8 +1,8 @@
 import { resumeAudio } from '../audio/context.js?h=c35d209509450bc6';
-import { drumSharedSlots, normalizeDrumKit, restoreDrumSharing } from '../audio/drum-kit.js?h=60cb442af62a91a3';
-import { normalizeEnvelope } from '../audio/envelope.js?h=148278b7d92317e9';
-import { makeSamplerSettings, makeSound, sounds } from '../audio/patches.js?h=23757306d5797967';
-import { updateSamplerSound } from '../audio/sampler.js?h=76e5ec0dbfd244fb';
+import { drumSharedSlots, normalizeDrumKit, restoreDrumSharing } from '../audio/drum-kit.js?h=f53f73627fecb76b';
+import { normalizeEnvelope } from '../audio/envelope.js?h=7a615115ef94fbcc';
+import { makeSamplerSettings, makeSound, sounds } from '../audio/patches.js?h=3fe9c8a8a1a37b76';
+import { updateSamplerSound } from '../audio/sampler.js?h=fa78205b5d63d4c7';
 import { base64ToBytes, bytesToBase64, decodePcmWave, normalizeSample, sampleWav } from '../audio/wav.js?h=9b5c3663a114006f';
 import { audioEvents, music } from '../core/bridge.js?h=680d3db0c957a147';
 

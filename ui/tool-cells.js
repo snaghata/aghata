@@ -1,9 +1,9 @@
 import { uiActions, uiUpdates } from '../core/bridge.js?h=680d3db0c957a147';
-import { cycleBrush } from '../editing/drawing.js?h=336ea14ca48dd38f';
+import { cycleBrush } from '../editing/drawing.js?h=5f5551d322ebfb2c';
 import { selectedShapes } from '../editing/selection.js?h=baa89be1f7dbe59a';
 import { BRUSH_LABELS, POLYGON_CYCLE, SHAPE_CYCLE, brush, brushOf } from '../model/brush.js?h=0e4901824a4e96dc';
 import { brushLayers } from '../render/brushes.js?h=8c7a1ac890773614';
-import { makeHit } from './controls.js?h=d590fb4c9117d9ee';
+import { makeHit } from './controls.js?h=4875b6e09e90a9bc';
 import { cream, svg } from './svg.js?h=02bc7a6934c5b6a0';
 
 // The drawing-tool cells of the left toolbar (layout coordinates of the

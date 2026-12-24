@@ -1,8 +1,8 @@
-import { normalizeDrumKit } from '../audio/drum-kit.js?h=60cb442af62a91a3';
-import { silenceBall } from '../audio/engine.js?h=868f3d85fcc3d67b';
-import { sounds } from '../audio/patches.js?h=23757306d5797967';
+import { normalizeDrumKit } from '../audio/drum-kit.js?h=f53f73627fecb76b';
+import { silenceBall } from '../audio/engine.js?h=d755aa4c3ed2c652';
+import { sounds } from '../audio/patches.js?h=3fe9c8a8a1a37b76';
 import { normalizeSample } from '../audio/wav.js?h=9b5c3663a114006f';
-import { readLibraryKit, saveLibraryKit } from './sample-library.js?h=ad9de648c4edaad6';
+import { readLibraryKit, saveLibraryKit } from './sample-library.js?h=6a1a810813ef8108';
 
 // Whole drum kits (12 samples with all sample and octave settings) in the
 // global library. Loading copies the kit, so later edits never change it.

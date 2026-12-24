@@ -17,6 +17,10 @@ const DEFAULT_THEME={
 const DEFAULT_SETTINGS={showGrid:false,panWidth:77,reverb:50,glue:70,collisionFlash:false};
 const DEFAULT_TURTLE_VOLUMES={kak:1,rousk:1,kave:0};
 
+// The sound of the whole project, saved in it (projects without them keep the
+// current ones): [min,max]; the two choices are checked in restoreEffects.
+const EFFECT_RANGES={panWidth:[0,100],reverb:[0,100],glue:[0,100],delayDivision:[0,6],delayMs:[20,4000],delayFeedback:[0,95],delayLowpass:[200,20000],delayHighpass:[20,5000],delayWow:[0,100]};
+
 const preferences={
  keyColors:{...DEFAULT_THEME.keyColors},
  // 'each' note its own colour, or 'octave': middle octave chosen, lower /
@@ -61,4 +65,16 @@ const preferences={
  soundSort:{own:'newest',samuli:'abc'}
 };
 
-export { preferences, DEFAULT_THEME, DEFAULT_SETTINGS, DEFAULT_TURTLE_VOLUMES };
+function projectEffects(){
+ return {...Object.fromEntries(Object.keys(EFFECT_RANGES).map(key=>[key,preferences[key]])),delaySync:preferences.delaySync,magnetModel:preferences.magnetModel};
+}
+
+function restoreEffects(saved){
+ if(!saved||typeof saved!=='object')return false;
+ for(const [key,[min,max]] of Object.entries(EFFECT_RANGES))if(Number.isFinite(saved[key]))preferences[key]=Math.max(min,Math.min(max,saved[key]));
+ if(typeof saved.delaySync==='boolean')preferences.delaySync=saved.delaySync;
+ if(['poles','sum'].includes(saved.magnetModel))preferences.magnetModel=saved.magnetModel;
+ return true;
+}
+
+export { projectEffects, restoreEffects, preferences, DEFAULT_THEME, DEFAULT_SETTINGS, DEFAULT_TURTLE_VOLUMES };

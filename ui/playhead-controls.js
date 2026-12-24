@@ -1,9 +1,9 @@
 import { changes, uiActions, uiUpdates } from '../core/bridge.js?h=680d3db0c957a147';
 import { ballState } from '../model/balls.js?h=7b3601d915f3b083';
 import { brush } from '../model/brush.js?h=0e4901824a4e96dc';
-import { clearPlayheadPaths, setPathVisibility } from '../editing/route-editor.js?h=b1a08ad186bc5bc0';
-import { setPlayheadSync } from './ball-table.js?h=f55f6ad2a430a02f';
-import { makeHit } from './controls.js?h=d590fb4c9117d9ee';
+import { clearPlayheadPaths, setPathVisibility } from '../editing/route-editor.js?h=0f0f7f17fa9adebc';
+import { setPlayheadSync } from './ball-table.js?h=a0e32e3bb744de78';
+import { makeHit } from './controls.js?h=4875b6e09e90a9bc';
 import { box, svg } from './svg.js?h=02bc7a6934c5b6a0';
 
 // The "playhead tools" column of the layout: route pencil and eraser, clear,

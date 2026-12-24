@@ -1,5 +1,5 @@
 import { ballState } from './balls.js?h=7b3601d915f3b083';
-import { preferences } from './preferences.js?h=d40609dfaa13c3c5';
+import { preferences } from './preferences.js?h=49163d8c1f01b730';
 
 // COLLISION FLASH is visual only: physics reports a collision, the ball
 // renderer reads the flash's age. One flash per ball; a hit during the first

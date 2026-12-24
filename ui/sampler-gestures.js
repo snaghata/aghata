@@ -1,10 +1,10 @@
-import { readInstrument } from '../audio/patches.js?h=23757306d5797967';
-import { sampleMinimumWidth, samplerRegion } from '../audio/sample-region.js?h=307db04cd5ffecf3';
-import { editSampleSelection } from '../audio/parameters.js?h=aba471304740fbab';
+import { readInstrument } from '../audio/patches.js?h=3fe9c8a8a1a37b76';
+import { sampleMinimumWidth, samplerRegion } from '../audio/sample-region.js?h=e1e26a0cb5fa6125';
+import { editSampleSelection } from '../audio/parameters.js?h=cae7b42db1c1fe7a';
 import { uiUpdates } from '../core/bridge.js?h=680d3db0c957a147';
 import { clamp } from '../core/constants.js?h=cac072f25f71f353';
 import { ballState } from '../model/balls.js?h=7b3601d915f3b083';
-import { awaken } from './controls.js?h=d590fb4c9117d9ee';
+import { awaken } from './controls.js?h=4875b6e09e90a9bc';
 import { xy } from './coordinates.js?h=5eb520c557ca7699';
 import { sampleViewports } from './session.js?h=2aaf0cef49ae6621';
 

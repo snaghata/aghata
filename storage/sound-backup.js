@@ -1,4 +1,4 @@
-import { LIBRARY_DB } from './sample-library.js?h=ad9de648c4edaad6';
+import { LIBRARY_DB } from './sample-library.js?h=6a1a810813ef8108';
 
 // One file with every saved sound on this device: the sample library
 // (samples, recordings, kits and their audio), instrument presets with their
@@ -36,6 +36,11 @@ async function exportSounds(){
  }finally{library.close();presetDb.close();}
 }
 
+// A name that is taken gets the next free number: "K", "K 2", "K 3".
+function freeName(name,taken){let next=name;for(let n=2;taken.has(next);n++)next=`${name} ${n}`;return next;}
+// The same sound, possibly numbered by an earlier restore.
+function sameName(name,original){return name===original||name.startsWith(original+' ')&&/^\d+$/.test(name.slice(original.length+1));}
+
 // Returns counts of what was added.
 async function importSounds(data){
  if(data?.format!==FORMAT)throw Error('not a sound backup');
@@ -51,33 +56,47 @@ async function importSounds(data){
    const {id,...meta}=entry,newId=await done(s.add(meta));a.put(fromBase64(bytes),'sample:'+newId);added.samples++;
   }
   for(const entry of data.kits||[]){
-   if(haveKits.some(e=>e.name===entry.name&&e.created===entry.created))continue;
+   if(haveKits.some(e=>sameName(e.name,entry.name)&&e.created===entry.created))continue;
    const {id,...rest}=entry;
    // Kits are found by name; a different kit with the same name keeps both.
-   if(haveKits.some(e=>e.name===rest.name)){rest.name+=' 2';if(rest.kit)rest.kit.name=rest.name;}
-   const newId=await done(k.add(rest));
+   const name=freeName(rest.name,new Set(haveKits.map(e=>e.name)));
+   if(name!==rest.name){rest.name=name;if(rest.kit)rest.kit={...rest.kit,name};}
+   const newId=await done(k.add(rest));haveKits.push(rest);
    for(let slot=0;slot<12;slot++){const bytes=audio.get('kit:'+id+':'+slot);if(bytes)a.put(fromBase64(bytes),'kit:'+newId+':'+slot);}
    added.kits++;
   }
   await ready;
  }finally{library.close();}
- const presetDb=await openPresetDb();
- try{
-  const tx=presetDb.transaction('samples','readwrite'),store=tx.objectStore('samples'),ready=finished(tx);
-  const have=new Set(await done(store.getAllKeys()));
-  for(const [key,bytes] of data.presetAudio||[])if(bytes&&!have.has(key))store.put(fromBase64(bytes),key);
-  await ready;
- }finally{presetDb.close();}
  const local=data.localStorage||{};
- for(const [key,value] of Object.entries(local)){
-  if(key===PRESET_STORAGE){
-   let mine=[];try{mine=JSON.parse(localStorage.getItem(key)||'[]');}catch{}
-   let theirs=[];try{theirs=JSON.parse(value||'[]');}catch{}
-   for(const p of theirs)if(!mine.some(m=>m.name===p.name&&m.sound?.type===p.sound?.type)){mine.push(p);added.presets++;}
-   localStorage.setItem(key,JSON.stringify(mine));
-  }else if(localStorage.getItem(key)==null||key==='aghata-current')localStorage.setItem(key,value);
- }
+ await importPresets(local[PRESET_STORAGE],new Map(data.presetAudio||[]),added);
+ for(const [key,value] of Object.entries(local))if(key!==PRESET_STORAGE&&(localStorage.getItem(key)==null||key==='aghata-current'))localStorage.setItem(key,value);
  return added;
+}
+
+// Presets are found by name and type, a sampler preset's WAV by name. A
+// different sound under a taken name is added with a number.
+async function importPresets(text,audio,added){
+ let mine=[],theirs=[];
+ try{mine=JSON.parse(localStorage.getItem(PRESET_STORAGE)||'[]');}catch{}
+ try{theirs=JSON.parse(text||'[]');}catch{}
+ const db=await openPresetDb();
+ try{
+  const stored=new Map(await readStore(db,'samples')),puts=[];
+  const wav=p=>p.sound?.type!=='sample'?null:toBase64(stored.get(p.name));
+  for(const entry of theirs){
+   const type=entry.sound?.type,bytes=type==='sample'?audio.get(entry.name)||null:null,content=JSON.stringify([entry.sound,entry.gate]);
+   const same=mine.filter(p=>p.sound?.type===type&&sameName(p.name,entry.name));
+   if(same.some(p=>JSON.stringify([p.sound,p.gate])===content&&wav(p)===bytes))continue;
+   const name=freeName(entry.name,new Set(same.map(p=>p.name)));
+   if(bytes){const raw=fromBase64(bytes);stored.set(name,raw);puts.push([raw,name]);}
+   mine.push({...entry,name});added.presets++;
+  }
+  // Audio first: a full storage must not leave presets without their sample.
+  const tx=db.transaction('samples','readwrite'),store=tx.objectStore('samples'),ready=finished(tx);
+  for(const [raw,name] of puts)store.put(raw,name);
+  await ready;
+ }finally{db.close();}
+ if(added.presets)localStorage.setItem(PRESET_STORAGE,JSON.stringify(mine));
 }
 
 export { exportSounds, importSounds };

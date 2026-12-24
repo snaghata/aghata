@@ -1,4 +1,4 @@
-import { sounds } from './patches.js?h=23757306d5797967';
+import { sounds } from './patches.js?h=3fe9c8a8a1a37b76';
 import { clamp } from '../core/constants.js?h=cac072f25f71f353';
 
 // Without an LFO value (null) the region is exactly where MOVE and LENGTH put

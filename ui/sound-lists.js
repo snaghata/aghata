@@ -1,7 +1,8 @@
 import { uiUpdates } from '../core/bridge.js?h=680d3db0c957a147';
-import { playPreview, stopPreview } from '../audio/preview.js?h=d6dd58c2daf5b634';
-import { preferences } from '../model/preferences.js?h=d40609dfaa13c3c5';
-import { saveTheme } from '../storage/preferences.js?h=f652f521ec74b6ad';
+import { playPreview, stopPreview } from '../audio/preview.js?h=a56d4d65a8612364';
+import { preferences } from '../model/preferences.js?h=49163d8c1f01b730';
+import { safeName } from '../storage/sound-transfer.js?h=2abb0db22b5edca8';
+import { saveTheme } from '../storage/preferences.js?h=6633078c8217949c';
 
 // Two scrolling boxes used by every sound menu: KAARNAS SOUNDS (made and
 // saved on this device) and SAMULIS SOUNDS (the app's samulis/ folder).
@@ -116,4 +117,15 @@ function saveTarget(group){return !group.hidden&&group.querySelector('[aria-pres
 
 function loadingBoxes(container,what){renderSoundBoxes(container,{own:[],samuli:[]},{own:'loading…',samuli:'loading…'},what);}
 
-export { renderSoundBoxes, loadingBoxes, sortItems, resetSaveTarget, saveTarget };
+// Saving never replaces an older sound: asks until the name is a new one.
+// Returns null when cancelled.
+function askNewName(title,taken,suggestion=''){
+ const names=new Set(taken.map(name=>safeName(name).toLowerCase()));let text=title;
+ for(;;){
+  const name=prompt(text,suggestion)?.trim();if(!name)return null;
+  if(!names.has(safeName(name).toLowerCase()))return name;
+  text=`"${name}" already exists.\n${title}`;suggestion=name;
+ }
+}
+
+export { askNewName, renderSoundBoxes, loadingBoxes, sortItems, resetSaveTarget, saveTarget };

@@ -1,15 +1,16 @@
 import { openRoute } from './modulation.js?h=c9f54d02b3650903';
 import { audioRuntime, bendTargets, resumeAudio, voicePool } from './context.js?h=c35d209509450bc6';
-import { drumIndex, drumShiftedIndex } from './drum-kit.js?h=60cb442af62a91a3';
-import { triggerDrumVoice } from './drum.js?h=16181b6b4fc3ef9b';
-import { releaseEnvelope } from './envelope.js?h=148278b7d92317e9';
-import { sounds } from './patches.js?h=23757306d5797967';
-import { cleanupSampleVoice, sampleVoiceParams, triggerSampleVoice, voiceSampleOscillator } from './sampler.js?h=76e5ec0dbfd244fb';
-import { triggerSynthVoice } from './synth.js?h=ace84b8cf02d7e5d';
-import { delaySend, duckForDrum, masterInput, setDelaySend } from './master-bus.js?h=3bd941c43d95aeac';
+import { drumIndex, drumShiftedIndex } from './drum-kit.js?h=f53f73627fecb76b';
+import { drumOctaveInput } from './drum-filter.js?h=e2119ef5f4b518f9';
+import { triggerDrumVoice } from './drum.js?h=ffda1bcb440250e9';
+import { releaseEnvelope } from './envelope.js?h=7a615115ef94fbcc';
+import { sounds } from './patches.js?h=3fe9c8a8a1a37b76';
+import { cleanupSampleVoice, sampleVoiceParams, triggerSampleVoice, voiceSampleOscillator } from './sampler.js?h=fa78205b5d63d4c7';
+import { triggerSynthVoice } from './synth.js?h=1c46ea05a3fc9cec';
+import { delaySend, duckForDrum, masterInput, setDelaySend } from './master-bus.js?h=27b1628a264e3329';
 import { ballState } from '../model/balls.js?h=7b3601d915f3b083';
 import { quantizeNote } from '../model/music.js?h=9fb74e44ef19b07f';
-import { preferences } from '../model/preferences.js?h=d40609dfaa13c3c5';
+import { preferences } from '../model/preferences.js?h=49163d8c1f01b730';
 
 function stopVoice(v,quick=false){
  if(v.finished||(v.stopped&&(!quick||v.quickStop))||!audioRuntime.context)return;
@@ -17,7 +18,7 @@ function stopVoice(v,quick=false){
  const now=audioRuntime.context.currentTime;
  const release=quick?.012:v.held&&v.envelopes?.length?v.envelopes[0].release:.12;
  try{
-  if(!quick&&v.held&&v.envelopes?.length){for(const env of v.envelopes)releaseEnvelope(env,now,release);}
+  if(!quick&&v.held&&v.envelopes?.length){for(const env of v.envelopes)releaseEnvelope(env,now);}
   else{
    const gain=v.output.gain;
    if(gain.cancelAndHoldAtTime)gain.cancelAndHoldAtTime(now);else gain.cancelScheduledValues(now);
@@ -67,7 +68,8 @@ function triggerVoice(ball,note,velocity=.8,length=420,held=false,contactGain=1,
   if(pan&&a.createStereoPanner){
    const panner=a.createStereoPanner();panner.pan.value=pan;volume.connect(panner);voice.nodes.push(panner);postVolume=panner;
   }
-  postVolume.connect(bus);postVolume.connect(delaySend(a,ball));
+  if(drum)postVolume.connect(drumOctaveInput(a,ball,hit.layer));
+  else{postVolume.connect(bus);postVolume.connect(delaySend(a,ball));}
   if(drum){duckForDrum(a,velocity);return triggerDrumVoice(ball,voice,hit.slot,hit.layer,velocity,length,held);}
   if(p.type==='sample')return triggerSampleVoice(ball,voice,velocity,length,held);
   return triggerSynthVoice(ball,voice,velocity,length,held,now,freq);

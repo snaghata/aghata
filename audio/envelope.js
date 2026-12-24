@@ -18,8 +18,8 @@ function rampSegment(param,from,to,start,end,curved){
   const pieces=curved?24:1;for(let i=1;i<=pieces;i++){const t=i/pieces,u=curved?adsrEase(t):t;param.linearRampToValueAtTime(from+(to-from)*u,start+(end-start)*t);}
 }
 
-function envelopeTiming(points,decayScale=1){
- const p=normalizeEnvelope(points),attack=Math.max(.002,4*p[1].x**2),decay=Math.max(.002,4*(p[2].x-p[1].x)**2*decayScale),release=Math.max(.008,Math.min(12,72*(p[4].x-p[3].x)**2));
+function envelopeTiming(points){
+ const p=normalizeEnvelope(points),attack=Math.max(.002,4*p[1].x**2),decay=Math.max(.002,4*(p[2].x-p[1].x)**2),release=Math.max(.008,Math.min(12,72*(p[4].x-p[3].x)**2));
  return {points:p,attack,decay,release,sustain:p[2].y};
 }
 
@@ -30,8 +30,8 @@ function envelopeLevelAt(env,time){
  return env.sustain;
 }
 
-function envelopeAt(param,points,now,gate,amount,base=0,held=false,decayScale=1){
- const timing=envelopeTiming(points,decayScale),env={...timing,param,now,amount,base},end=held?Infinity:now+gate;
+function envelopeAt(param,points,now,gate,amount,base=0,held=false){
+ const timing=envelopeTiming(points),env={...timing,param,now,amount,base},end=held?Infinity:now+gate;
  param.setValueAtTime(base,now);
  // The gate is independent of the attack, decay and release durations. A short
  // gate may end while the attack or decay is still in progress.

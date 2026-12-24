@@ -1,12 +1,13 @@
 import { clamp } from '../core/constants.js?h=cac072f25f71f353';
-import { silenceBall } from './engine.js?h=868f3d85fcc3d67b';
-import { MAX_RELEASE_START } from './envelope.js?h=148278b7d92317e9';
+import { updateDrumFilter } from './drum-filter.js?h=e2119ef5f4b518f9';
+import { silenceBall } from './engine.js?h=d755aa4c3ed2c652';
+import { MAX_RELEASE_START } from './envelope.js?h=7a615115ef94fbcc';
 import { smoothWaveSeam, smoothWaveSpan } from './oscillator.js?h=bb458175414a7742';
-import { sounds } from './patches.js?h=23757306d5797967';
-import { sampleMinimumWidth, setSampleBoundary, setSampleMove } from './sample-region.js?h=307db04cd5ffecf3';
-import { normalizeEnvelope } from './envelope.js?h=148278b7d92317e9';
-import { updateSamplerSound } from './sampler.js?h=76e5ec0dbfd244fb';
-import { updateLiveSound } from './synth.js?h=ace84b8cf02d7e5d';
+import { sounds } from './patches.js?h=3fe9c8a8a1a37b76';
+import { sampleMinimumWidth, setSampleBoundary, setSampleMove } from './sample-region.js?h=e1e26a0cb5fa6125';
+import { normalizeEnvelope } from './envelope.js?h=7a615115ef94fbcc';
+import { updateSamplerSound } from './sampler.js?h=fa78205b5d63d4c7';
+import { updateLiveSound } from './synth.js?h=1c46ea05a3fc9cec';
 
 // UI parameters are expressed in the patch's native units. Only controls
 // that supported live modulation in 32b update the active audio nodes.
@@ -21,9 +22,10 @@ function setSynthWaveform(ball,key,raw,span=null){
  sound[key+'Edited']=true;updateLiveSound(ball,key);
 }
 
+// slot: the DRUM slot, or the octave for 'drumLayer'.
 function editEnvelopePoint(ball,type,index,x,y,slot=0){
  if(index===0)return;
- const sound=sounds[ball],arr=type==='drum'?sound.drum.slots[slot].env:type==='sample'?sound.sampler.env:sound.env;
+ const sound=sounds[ball],arr=type==='drum'?sound.drum.slots[slot].env:type==='drumLayer'?sound.drum.layers[slot].env:type==='sample'?sound.sampler.env:sound.env;
  if(index===4)arr[4].x=clamp(x,arr[3].x,1);
  else{
   const max=index===3?Math.min(MAX_RELEASE_START,arr[4].x):arr[index+1].x-.012;
@@ -70,7 +72,7 @@ function applySampleGesture(s,gesture,value,source){
 function setInstrumentType(ball,type){sounds[ball].type=type;silenceBall(ball);}
 
 // DRUM: per-sample (slot) settings are shared by the three octaves; per-octave
-// (layer) settings are tuning, reverse and the decay multiplier (percent).
+// (layer) settings are tuning, reverse, the octave envelope and the filter (−1…1).
 function setDrumSlotParameter(ball,slot,key,value){
  const s=sounds[ball].drum.slots[slot];
  if(key==='move')setSampleMove(s,value);
@@ -83,7 +85,7 @@ function setDrumSlotParameter(ball,slot,key,value){
 function setDrumLayerParameter(ball,layer,key,value){
  const l=sounds[ball].drum.layers[layer];
  if(key==='tuning')l.tuning=clamp(value,-24,24);
- else if(key==='decay')l.decay=clamp(value,10,400);
+ else if(key==='filter'){l.filter=clamp(value,-1,1);updateDrumFilter(ball,layer);}
  else if(key==='reverse')l.reverse=Boolean(value);
 }
 

@@ -1,22 +1,23 @@
-import { setRouskChoice, updateTurtleVolume } from '../audio/turtle-sounds.js?h=7f77b4659ff073fc';
+import { setRouskChoice, updateTurtleVolume } from '../audio/turtle-sounds.js?h=76c16fe0d3891d7e';
 import { changes, uiUpdates } from '../core/bridge.js?h=680d3db0c957a147';
 import { clamp } from '../core/constants.js?h=cac072f25f71f353';
-import { changeBall } from '../model/ball-controls.js?h=d15b50716c11fb7a';
+import { changeBall } from '../model/ball-controls.js?h=93215208da7da2a5';
 import { BALL_APPEARANCES, ballAppearance, appearanceLabel, setBallAppearance } from '../model/ball-appearance.js?h=98de42793a6dc02a';
 import { ballState, defaultProp } from '../model/balls.js?h=7b3601d915f3b083';
 import { normalizeScale } from '../model/music.js?h=9fb74e44ef19b07f';
-import { randomScale } from '../editing/drawing.js?h=336ea14ca48dd38f';
-import { DEFAULT_SETTINGS, DEFAULT_TURTLE_VOLUMES, preferences } from '../model/preferences.js?h=d40609dfaa13c3c5';
+import { randomScale } from '../editing/drawing.js?h=5f5551d322ebfb2c';
+import { DEFAULT_SETTINGS, DEFAULT_TURTLE_VOLUMES, preferences } from '../model/preferences.js?h=49163d8c1f01b730';
 import { scene } from '../model/scene.js?h=d219b17088bd9ddc';
-import { saveTheme, saveTurtleSettings } from '../storage/preferences.js?h=f652f521ec74b6ad';
-import { bindRangeReset, decodeValue, encodeValue, range } from './controls.js?h=d590fb4c9117d9ee';
+import { saveDefaults } from '../storage/defaults.js?h=af0f743030d3da9b';
+import { saveTheme, saveTurtleSettings } from '../storage/preferences.js?h=6633078c8217949c';
+import { bindRangeReset, decodeValue, encodeValue, range } from './controls.js?h=4875b6e09e90a9bc';
 import { views } from './session.js?h=2aaf0cef49ae6621';
 import { $, box, svg } from './svg.js?h=02bc7a6934c5b6a0';
-import { bindGyroSettings } from './tilt.js?h=eedbfa4963edf471';
+import { bindGyroSettings } from './tilt.js?h=a9c0d7ce1d9a6850';
 import { audioRuntime } from '../audio/context.js?h=c35d209509450bc6';
-import { exportSounds, importSounds } from '../storage/sound-backup.js?h=2ad78d48f12c3e4d';
-import { projectData, restoreProject } from '../storage/projects.js?h=9f32c9fcc954c965';
-import { applyMaster } from '../audio/master-bus.js?h=3bd941c43d95aeac';
+import { exportSounds, importSounds } from '../storage/sound-backup.js?h=69de8d910f222780';
+import { projectData, restoreProject } from '../storage/projects.js?h=97feca9b42459a2d';
+import { applyMaster } from '../audio/master-bus.js?h=27b1628a264e3329';
 
 const scaleKeys=new Map(),scaleGreen='#69bc45',scaleBlackKeys=new Set([1,3,6,8,10]);
 
@@ -133,6 +134,12 @@ const SETTINGS_OPEN='aghata-settings-open-v1';
   section.addEventListener('toggle',()=>{try{localStorage.setItem(SETTINGS_OPEN,JSON.stringify([...document.querySelectorAll('#settings .settings-section[open]')].map(d=>d.id)));}catch{}});
  }
 }
+
+// DEFAULTS: the current settings become the user's own starting point.
+for(const button of document.querySelectorAll('#settings-defaults [data-default]'))button.onclick=()=>{
+ const category=button.dataset.default;
+ try{saveDefaults(category);uiUpdates.status(`${category.toUpperCase()} DEFAULT SAVED`);}catch{uiUpdates.status('could not save default');}
+};
 
 // ALL SOUNDS: one file with the sample library, kits, presets, settings and
 // the open project, for moving everything to another browser or the iPad.

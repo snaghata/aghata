@@ -1,8 +1,8 @@
-import { drumSharedSlots } from '../audio/drum-kit.js?h=60cb442af62a91a3';
+import { drumSharedSlots } from '../audio/drum-kit.js?h=f53f73627fecb76b';
 import { bytesToBase64, sampleWav } from '../audio/wav.js?h=9b5c3663a114006f';
-import { addInstrumentPreset, deleteInstrumentPreset, readPresets, readPresetSample } from './presets.js?h=8755c65137c124df';
-import { addLibrarySample, deleteLibraryKit, deleteLibrarySample, readLibraryKit, readLibrarySample, saveLibraryKit } from './sample-library.js?h=ad9de648c4edaad6';
-import { readSamulisKit, readSamulisPreset, readSamulisSample } from './samulis-sounds.js?h=cb5e0301aebafa76';
+import { addInstrumentPreset, deleteInstrumentPreset, readPresets, readPresetSample } from './presets.js?h=77d38f956d84b730';
+import { addLibrarySample, deleteLibraryKit, deleteLibrarySample, readLibraryKit, readLibrarySample, saveLibraryKit } from './sample-library.js?h=6a1a810813ef8108';
+import { readSamulisKit, readSamulisPreset, readSamulisSample } from './samulis-sounds.js?h=1d8ff28f13174723';
 
 // Moving sounds between KAARNAS SOUNDS (this device) and SAMULIS SOUNDS (the
 // app's samulis/ folder). Only the Mac's local server (work/serve.py) can
@@ -60,4 +60,4 @@ async function moveToKaarna(entry){
  await deleteSamulis(entry);return 'moved';
 }
 
-export { samulisWritable, writeSamulisKit, writeSamulisPreset, writeSamulisSample, deleteSamulis, moveToSamulis, moveToKaarna };
+export { safeName, samulisWritable, writeSamulisKit, writeSamulisPreset, writeSamulisSample, deleteSamulis, moveToSamulis, moveToKaarna };

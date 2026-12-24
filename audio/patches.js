@@ -1,5 +1,5 @@
-import { makeDrumKit } from './drum-kit.js?h=60cb442af62a91a3';
-import { normalizeEnvelope } from './envelope.js?h=148278b7d92317e9';
+import { makeDrumKit } from './drum-kit.js?h=f53f73627fecb76b';
+import { normalizeEnvelope } from './envelope.js?h=7a615115ef94fbcc';
 import { secondWave, sineWave } from './oscillator.js?h=bb458175414a7742';
 
 const makeSamplerSettings=()=>({

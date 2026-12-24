@@ -7,7 +7,7 @@ import { clock, beatPhase } from '../core/clock.js?h=f308c7178a31a26e';
 import { scene } from '../model/scene.js?h=d219b17088bd9ddc';
 import { loopBeats } from '../model/timing.js?h=9eebb925a2d246d4';
 import { clearPairContacts, constrain, radius } from './ball-body.js?h=214752e05a5a4f43';
-import { checkPlayheadNotes, releasePlayheadContacts } from './playhead-notes.js?h=ffbd343cc7c65a85';
+import { checkPlayheadNotes, releasePlayheadContacts } from './playhead-notes.js?h=d5e5fbdc968acb5d';
 
 function placePlayheadOnRoute(ball){
  const head=ball.head,pose=head?.geometry&&pathPose(head.geometry,head.distance,head.direction);
