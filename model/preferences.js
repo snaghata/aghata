@@ -1,0 +1,65 @@
+
+// Factory colours (the user's own theme of 22.12.2026); a stored theme
+// overrides them (storage/preferences.js).
+const DEFAULT_THEME={
+ keyColors:{48:'#ff247b',49:'#5900ff',50:'#a929ff',51:'#0a7ce6',52:'#1eb300',53:'#00ffaa',54:'#a66317',55:'#efff0a',56:'#ffb514',57:'#ff00f7',58:'#ff4d00',59:'#008bad'},
+ keyColorMode:'octave',
+ keyShade:43,
+ fieldColor:'#ffe5cc',
+ appColor:'#6900d1',
+ inkColor:'#ffc7ed',
+ selectedToolColor:'#609400'
+};
+
+const preferences={
+ keyColors:{...DEFAULT_THEME.keyColors},
+ // 'each' note its own colour, or 'octave': middle octave chosen, lower /
+ // upper octaves darker / lighter by keyShade per cent.
+ keyColorMode:DEFAULT_THEME.keyColorMode,
+ keyShade:DEFAULT_THEME.keyShade,
+ fieldColor:DEFAULT_THEME.fieldColor,
+ appColor:DEFAULT_THEME.appColor,
+ inkColor:DEFAULT_THEME.inkColor,
+ selectedToolColor:DEFAULT_THEME.selectedToolColor,
+ turtleVolumes:{kak:1,rousk:1,kave:1},
+ rouskChoice:'random',
+ restoreAfterTurtle:true,
+ finger:false,
+ showPins:true,
+ // Grid drawing only; snapping follows the grid setting either way.
+ showGrid:true,
+ // GYRO GRAVITY starts off every session (motion access needs a tap).
+ gyroGravity:false,
+ gravityStrength:50,
+ panWidth:100,
+ // Master bus: REVERB send and GLUE (compression + drum sidechain), 0–100.
+ reverb:0,
+ // DELAY panel (send opened by the DELAY texture): time synced to the tempo
+ // (delayDivision index) or free (delayMs), feedback %, filters Hz, wow %.
+ delaySync:true,
+ delayDivision:2,
+ delayMs:350,
+ delayFeedback:40,
+ delayLowpass:6000,
+ delayHighpass:120,
+ delayWow:20,
+ glue:0,
+ // Magnet model: 'poles' (opposite signs attract, equal signs repel, force
+ // grows with both values) or 'sum' (the signed values add: + pulls, − pushes).
+ magnetModel:'poles',
+ // DRUM SLICE: 'transient' (detected onsets) or 'equal' (twelve equal parts).
+ // Read only when slices are generated, never during playback.
+ sliceMethod:'transient',
+ // COLLISION FLASH: a brief halo around a ball on each collision (visual only).
+ collisionFlash:false,
+ // SELECTION BOX: 'keep' shows the selection's bounds after selecting,
+ // 'drag' shows the rectangle only while dragging it out.
+ selectionBox:'keep',
+ paperTexture:true,
+ // RANDOM style 1–5 (the numbered button under RANDOM, editing/drawing.js).
+ randomStyle:1,
+ // Sound list order in the menus: 'abc' or 'newest', per box.
+ soundSort:{own:'newest',samuli:'abc'}
+};
+
+export { preferences, DEFAULT_THEME };

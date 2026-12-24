@@ -1,0 +1,1 @@
+{"name": "aghata", "short_name": "aghata", "start_url": "./", "display": "standalone", "orientation": "landscape", "background_color": "#b172a3", "theme_color": "#b172a3", "icons": [{"src": "icon.png", "sizes": "192x192", "type": "image/png"}]}

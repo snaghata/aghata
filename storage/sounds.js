@@ -1,0 +1,47 @@
+import { resumeAudio } from '../audio/context.js?h=c35d209509450bc6';
+import { drumSharedSlots, normalizeDrumKit, restoreDrumSharing } from '../audio/drum-kit.js?h=60cb442af62a91a3';
+import { normalizeEnvelope } from '../audio/envelope.js?h=148278b7d92317e9';
+import { makeSamplerSettings, makeSound, sounds } from '../audio/patches.js?h=ca9ac83fbfce3c08';
+import { updateSamplerSound } from '../audio/sampler.js?h=53ac6f45b22d77d7';
+import { base64ToBytes, bytesToBase64, decodePcmWave, normalizeSample, sampleWav } from '../audio/wav.js?h=d71b0d9e1fb84ec1';
+import { audioEvents, music } from '../core/bridge.js?h=680d3db0c957a147';
+
+// Projects embed every sample they use (sampler and all DRUM slots), so a
+// project opens identically even if the global library later changes.
+// A buffer shared by SLICE slots is embedded once; drumShared points the
+// other slots at it (older readers see those slots as empty, not broken).
+function serializeDrumSamples(drumSamples){
+ const shared=drumSharedSlots(drumSamples);
+ return {drumWavs:drumSamples.map((buffer,slot)=>buffer&&shared?.[slot]==null?bytesToBase64(sampleWav(buffer)):null),...(shared?{drumShared:shared}:{})};
+}
+
+function serializeSounds(includeSamples=false){
+ return sounds.map(p=>{const {sample,drumSamples,...data}=p;return {...data,...(includeSamples&&sample?{sampleWav:bytesToBase64(sampleWav(sample))}:{}),...(includeSamples&&drumSamples.some(Boolean)?serializeDrumSamples(drumSamples):{})};});
+}
+
+function decodeWav(encoded){return encoded?normalizeSample(decodePcmWave(resumeAudio(),base64ToBytes(encoded))):null;}
+
+// Decode and normalize before touching the running instrument. A corrupt
+// sampler payload must not leave the project half loaded. Legacy missing
+// DRUM slots remain empty, including individual damaged embedded drum WAVs.
+// saved: {sample,drumSamples} already decoded (autosave), instead of WAVs.
+function prepareSound(p,saved=null){
+ const {sampleWav:encoded,sampler,drum,drumWavs,drumShared,...data}=p;
+ const sample=saved?saved.sample:decodeWav(encoded),sound={...makeSound(),...data,sample};
+ sound.drum=normalizeDrumKit(drum);
+ sound.drumSamples=saved?saved.drumSamples:restoreDrumSharing(Array.from({length:12},(_,slot)=>{try{return decodeWav(drumWavs?.[slot]);}catch{return null;}}),drumShared);
+ if(!['synth','sample','drum'].includes(sound.type))sound.type='synth';
+ sound.sampler={...makeSamplerSettings(),...sampler};
+ sound.sampler.env=normalizeEnvelope(sound.sampler.env);sound.env=normalizeEnvelope(sound.env);
+ return sound;
+}
+
+function applySound(i,sound){
+ music.silenceBall(i);Object.assign(sounds[i],sound);
+ audioEvents.resetViewport(i);updateSamplerSound(i,'lfoRate');updateSamplerSound(i,'lfoWave');
+}
+
+function prepareSounds(saved,buffers=null){return saved.slice(0,3).map((p,i)=>prepareSound(p,buffers?.[i]));}
+function applyRestoredSounds(saved){saved.forEach((sound,i)=>applySound(i,sound));}
+
+export { serializeSounds, prepareSounds, applyRestoredSounds };

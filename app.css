@@ -1,0 +1,139 @@
+:root{--app-background:#6900d1;--app-ink:#ffc7ed;--selected-tool:#609400;--ink-contrast:#052525;--app-master:#86528f;}
+html,body{height:100%;margin:0;background:var(--app-background);overflow:hidden;color:var(--app-ink);font:italic 700 16px Arial,sans-serif;overscroll-behavior:none;}body{display:grid;place-items:center;}#stage{aspect-ratio:4/3;width:min(100vw,133.333333dvh);height:min(100dvh,75vw);position:relative;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;}#stage>svg{display:block;width:100%;height:100%;position:absolute;inset:0;touch-action:none;}#stage .hit{fill:transparent;stroke:none;pointer-events:all;cursor:pointer;}#stage .drag-hit{cursor:ew-resize;touch-action:none;}#stage .hit:focus-visible{stroke:#fff;stroke-width:3;fill:#fff2;}#stage .selected-object{filter:drop-shadow(0 0 3px #7f60ff);}#stage .dynamic-drawing{pointer-events:none;}#stage .hit-active{fill:#fff2;}#stage .dynamic-label{pointer-events:none;}#stage .live-ball{pointer-events:none;}dialog{background:var(--app-background);border:2px solid var(--app-ink);color:var(--app-ink);font:inherit;max-width:min(400px,90vw);border-radius:0;}dialog form{display:grid;gap:12px;}dialog header{display:flex;justify-content:space-between;align-items:center;}dialog input[type=range]{display:block;width:100%;accent-color:var(--app-ink);}dialog button{font:inherit;color:var(--ink-contrast);background:var(--app-ink);border:1px solid #231f20;padding:8px;cursor:pointer;}dialog::backdrop{background:#231f2066;}#status{position:fixed;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);pointer-events:none;}
+#stage .tool-chosen{stroke:var(--app-ink);stroke-width:2;fill:transparent;}
+#stage .tool-chosen:not(.tool-choice){fill:var(--selected-tool);fill-opacity:.35;}
+/* Knob touch targets must never tint the rectangular area around the dial. */
+#stage .knob-hit,#stage .knob-hit.hit-active,#stage .knob-hit:focus-visible{fill:transparent;stroke:none;}
+#stage .key-outline{fill:none;stroke:#fff;stroke-width:4;stroke-linejoin:round;filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 5px #fff);pointer-events:none;}
+#ball-colors{display:flex;gap:12px;border:1px solid var(--app-ink);margin:0;padding:8px;}
+#ball-colors label{display:flex;align-items:center;gap:6px;flex:1;}
+#ball-colors input[type=color]{width:40px;height:32px;padding:2px;border:1px solid var(--app-ink);background:var(--app-background);}
+
+#stage [aria-label='Drawing field']:focus-visible{fill:transparent;stroke:none;}
+#material-settings{display:grid;gap:8px;border:1px solid var(--app-ink);margin:0;padding:8px;}
+#material-settings output{float:right;}
+dialog{max-height:calc(100dvh - 40px);overflow:auto;}
+/* Aghata menu: sections that open from their arrow, in two columns. */
+dialog#settings{max-width:min(820px,96vw);width:min(820px,96vw);box-sizing:border-box;padding:12px 14px;}
+#settings form{gap:8px;}
+#settings .settings-columns{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start;}
+#settings .settings-column{display:grid;gap:8px;min-width:0;}
+#settings .settings-section{border:1px solid var(--app-ink);}
+#settings summary{list-style:none;cursor:pointer;padding:8px 10px;font-weight:700;display:flex;align-items:center;gap:8px;user-select:none;-webkit-user-select:none;}
+#settings summary::-webkit-details-marker{display:none;}
+#settings summary::before{content:'\25B6\FE0E';font-size:.75em;width:1em;text-align:center;}
+#settings details[open]>summary::before{content:'\25BC\FE0E';}
+#settings .settings-body{display:grid;gap:9px;padding:2px 10px 10px;}
+#settings fieldset{border:0;margin:0;padding:0;display:grid;gap:7px;min-width:0;}
+#settings legend{padding:0 0 3px;font-size:.78em;opacity:.8;}
+#settings .settings-buttons{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+
+#stage .selection-marquee,#stage .selection-bounds{stroke:#633ba8;stroke-width:1.75;stroke-dasharray:6 4;vector-effect:non-scaling-stroke;pointer-events:none;}
+#stage .selection-marquee{fill:#7f60ff;fill-opacity:.13;}
+#stage .selection-bounds{fill:none;}
+/* Rotation handle of a selection (select tool). */
+#stage .selection-rotate{pointer-events:none;}
+#stage .selection-rotate line{stroke:#633ba8;stroke-width:1.75;vector-effect:non-scaling-stroke;}
+#stage .selection-rotate circle{fill:#fff;stroke:#633ba8;stroke-width:2;vector-effect:non-scaling-stroke;}
+#stage .selection-rotate .selection-rotate-arrow{fill:none;stroke:#633ba8;stroke-width:1.75;stroke-linecap:round;vector-effect:non-scaling-stroke;}
+
+dialog input[type=range]{touch-action:none;}
+
+#theme-colors{display:grid;gap:8px;border:1px solid var(--app-ink);margin:0;padding:8px;}
+#theme-colors label{display:flex;align-items:center;gap:5px;}
+#theme-colors input[type=color]{margin-left:auto;width:52px;height:30px;padding:2px;border:1px solid var(--app-ink);background:var(--app-background);}
+.theme-keyboard{display:block;width:100%;height:auto;touch-action:manipulation;}
+
+#sound-menu{position:fixed;z-index:10;min-width:190px;max-width:90vw;display:grid;gap:7px;padding:12px;background:var(--app-background);color:var(--app-ink);border:2px solid var(--app-ink);box-shadow:0 6px 12px #231f2040;font-size:15px;}
+#sound-menu[hidden],#drum-file-menu[hidden]{display:none;}
+#sound-menu input,#sound-menu select,#sound-menu button{font:inherit;box-sizing:border-box;width:100%;margin:0;padding:7px;border:1px solid #231f20;background:var(--app-ink);color:var(--ink-contrast);}
+#sound-menu button:active{background:var(--selected-tool);}
+
+#turtle-sounds,#gyro-settings{display:grid;gap:8px;border:1px solid var(--app-ink);margin:0;padding:8px;}
+#turtle-sounds output,#gyro-settings output{float:right;}
+#turtle-sounds .rousk-choice{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+#rousk-choice{font:inherit;color:var(--ink-contrast);background:var(--app-ink);border:1px solid #231f20;padding:6px;max-width:60%;}
+#ball-appearances label{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0;}
+#ball-appearances select{font:inherit;color:var(--ink-contrast);background:var(--app-ink);border:1px solid #231f20;padding:6px;min-width:105px;}
+
+#sample-menu-actions{display:grid;gap:7px;}
+#sample-menu-actions[hidden]{display:none;}
+#sound-menu,#drum-file-menu{max-height:calc(100dvh - 12px);overflow:auto;box-sizing:border-box;}
+#stage .sampler-wave-hit{touch-action:none;cursor:crosshair;}
+@keyframes sample-record-flash{0%,100%{opacity:1;}50%{opacity:.30;}}
+#stage .sample-recording{animation:sample-record-flash .75s steps(2,end) infinite;}
+
+/* Use CSS paint properties too for native WebKit SVG presentation attributes. */
+#stage [fill="var(--app-ink)"]{fill:var(--app-ink);}
+#stage [stroke="var(--app-ink)"]{stroke:var(--app-ink);}
+#stage [fill="var(--ink-contrast)"]{fill:var(--ink-contrast);}
+#stage [fill="var(--selected-tool)"]{fill:var(--selected-tool);}
+#stage [fill="var(--app-master)"]{fill:var(--app-master);}
+#scale-keyboard{width:min(360px,78vw);}
+.scale-actions{display:flex;gap:8px;}.scale-actions button{flex:1;}
+
+#stage .playhead-route{pointer-events:none;}
+
+#ball-weights output{float:right;}
+#ball-weights,#bat-settings{display:grid;gap:8px;border:1px solid var(--app-ink);margin:0;padding:8px;}
+#bat-settings output{float:right;}
+
+/* Instrument menu (SYNTH | SAMPLER | DRUM) and the DRUM FILE sample list. */
+#drum-file-menu{position:fixed;z-index:10;width:230px;max-width:90vw;display:grid;gap:7px;padding:12px;background:var(--app-background);color:var(--app-ink);border:2px solid var(--app-ink);box-shadow:0 6px 12px #231f2040;font-size:15px;}
+
+#drum-file-menu button,#sound-menu .menu-types button{font:inherit;font-weight:700;box-sizing:border-box;width:100%;margin:0;padding:7px;border:1px solid #231f20;background:var(--app-ink);color:var(--ink-contrast);}
+#sound-menu .menu-types{display:grid;grid-template-columns:repeat(3,1fr);gap:0;}
+#sound-menu .menu-types button{padding:7px 2px;}
+#sound-menu .menu-types button[aria-pressed=true]{background:var(--selected-tool);color:var(--app-ink);}
+#sound-menu .menu-name-row{display:grid;grid-template-columns:1fr auto auto;gap:6px;align-items:center;}
+.save-target{display:flex;align-items:center;justify-content:flex-end;gap:0;}
+.save-target[hidden]{display:none;}
+#sound-menu .save-target button,#drum-file-menu .save-target button{width:auto;padding:3px 7px;font-size:.72em;font-weight:700;border:1px solid var(--app-ink);background:transparent;color:var(--app-ink);}
+#sound-menu .save-target button[aria-pressed=true],#drum-file-menu .save-target button[aria-pressed=true]{background:var(--app-ink);color:var(--ink-contrast);}
+#sound-menu .menu-name-row b{color:var(--selected-tool);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+#sound-menu .menu-name-row button{width:auto;font-weight:700;}
+.menu-list{max-height:min(34dvh,360px);overflow-y:scroll;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;display:grid;align-content:start;gap:2px;border:1px solid var(--app-ink);scrollbar-width:auto;scrollbar-color:var(--app-ink) transparent;}
+.menu-list::-webkit-scrollbar{width:14px;}.menu-list::-webkit-scrollbar-thumb{background:var(--app-ink);border-radius:7px;border:3px solid var(--app-background);}
+#sound-menu .menu-list button.menu-item,#drum-file-menu .menu-list button.menu-item{text-align:left;font-weight:400;border:0;background:transparent;color:var(--app-ink);padding:7px 8px;}
+.menu-list button.menu-item[aria-selected=true]{color:var(--selected-tool);font-weight:700;}
+.menu-list button.menu-item:active{background:var(--selected-tool);}
+.menu-list .menu-heading{font-weight:700;font-style:italic;padding:6px 8px 2px;border-top:1px solid var(--app-ink);}
+.menu-list .menu-heading:first-child{border-top:0;}
+/* KAARNAS / SAMULIS SOUNDS: two side-by-side scrolling boxes about 5 cm tall on the iPad,
+   with small ABC / NEWEST order buttons above each box's top right corner. */
+.sound-boxes{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto;grid-auto-flow:column;column-gap:8px;row-gap:3px;}
+.sound-box-head{display:flex;align-items:flex-end;justify-content:space-between;gap:6px;min-width:0;}
+.sound-box-head b{font-weight:700;font-style:italic;font-size:.82em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.sound-sort{display:flex;gap:3px;}
+#sound-menu .sound-sort button,#drum-file-menu .sound-sort button{width:auto;padding:2px 6px;font-size:.72em;font-weight:700;text-transform:lowercase;border:1px solid var(--app-ink);background:transparent;color:var(--app-ink);}
+#sound-menu .sound-sort button[aria-pressed=true],#drum-file-menu .sound-sort button[aria-pressed=true]{background:var(--app-ink);color:var(--ink-contrast);}
+.menu-list.sound-box{height:min(260px,30dvh);max-height:none;}
+.sound-box .menu-item{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;}
+.sound-box .menu-item-drag{touch-action:pan-y;}
+.menu-list.sound-box.drop-ready{outline:2px dashed var(--app-ink);outline-offset:-4px;}
+.menu-list.sound-box.drop-over{outline:3px solid var(--selected-tool);outline-offset:-4px;background:color-mix(in srgb,var(--selected-tool) 25%,transparent);}
+#sound-menu .menu-trash,#drum-file-menu .menu-trash{display:flex;align-items:center;justify-content:center;gap:8px;padding:6px;font-weight:700;font-style:italic;font-size:.85em;text-transform:lowercase;background:transparent;color:var(--app-ink);border:2px dashed var(--app-ink);}
+.menu-trash svg{width:26px;height:26px;flex:none;}
+#sound-menu .menu-trash.trash-ready,#drum-file-menu .menu-trash.trash-ready{border-style:solid;}
+#sound-menu .menu-trash.trash-over,#drum-file-menu .menu-trash.trash-over{background:#c1272d;color:#fff;border-color:#fff;}
+.sound-drag{position:fixed;z-index:20;pointer-events:none;transform:translate(-50%,-130%);padding:6px 10px;background:var(--app-ink);color:var(--ink-contrast);font:italic 700 15px Arial,sans-serif;border:1px solid #231f20;box-shadow:0 4px 10px #231f2060;white-space:nowrap;}
+.menu-load-save{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+.menu-load-save[hidden]{display:none;}
+#sound-menu,#drum-file-menu{width:520px;}
+.menu-list.sound-box{min-width:0;}
+#sample-menu-actions:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:6px;}#sample-menu-actions select{grid-column:1 / -1;}
+
+
+/* No cursor (pointing hand or otherwise) for Apple Pencil or touch: touch-only
+   devices never show one, and pen/touch input hides it until a mouse moves. */
+@media (hover:none),(pointer:coarse){html,body,#stage,#stage *{cursor:none!important;}}
+html.no-cursor,html.no-cursor *{cursor:none!important;}
+/* Long press: a ring closes round the control, then flashes. */
+#stage .hold-ring{fill:none;stroke:#fff;stroke-width:4;stroke-dasharray:1;pointer-events:none;animation:hold-ring .45s linear both;}
+#stage .hold-ring.hold-done{fill:#fff6;stroke-dasharray:none;animation:hold-done .35s ease-out both;}
+@keyframes hold-ring{from{stroke-dashoffset:1;}to{stroke-dashoffset:0;}}
+@keyframes hold-done{to{opacity:0;}}
+#settings input[type=range]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;}
+#settings input.holding{animation:hold-range .45s linear both;}
+#settings input.held{outline:3px solid var(--app-ink);outline-offset:2px;}
+@keyframes hold-range{to{outline:3px solid var(--app-ink);outline-offset:2px;}}
