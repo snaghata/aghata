@@ -5,8 +5,8 @@ import { densePoints, shapeCentre } from '../geometry/strokes.js?h=99927a141af06
 import { ballState } from '../model/balls.js?h=7b3601d915f3b083';
 import { brush } from '../model/brush.js?h=0e4901824a4e96dc';
 import { currentShapes } from '../model/scene.js?h=d219b17088bd9ddc';
-import { constrain } from './ball-body.js?h=8eaac944f06b1515';
-import { wallImpulse } from './wall-motion.js?h=9213f5d27207b455';
+import { constrain } from './ball-body.js?h=214752e05a5a4f43';
+import { wallImpulse } from './wall-motion.js?h=bc7ce3061e34dbd7';
 
 function applyBombOrVacuum(point,vacuum){
   const amount=brush.strength*.065*(W/8),sign=vacuum?-1:1;if(!amount)return;

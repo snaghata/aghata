@@ -4,7 +4,10 @@ import { scene } from '../model/scene.js?h=d219b17088bd9ddc';
 import { HIT_SIZE_MAX } from '../model/ball-size.js?h=627060de06989935';
 
 // Older v1 projects can still contain sizes below the new control minimum.
-function radius(ball){return clamp(ball.playMode==='playhead'?20:ball.settings.size,4,HIT_SIZE_MAX)*W/(2*463.0137);}
+// A playhead's ball (not its bat) has one fixed size.
+const PLAYHEAD_SIZE=23;
+
+function radius(ball){return clamp(ball.playMode==='playhead'?PLAYHEAD_SIZE:ball.settings.size,4,HIT_SIZE_MAX)*W/(2*463.0137);}
 
 function ballSoftness(ball){return clamp(ball.settings.bouncy/10,0,1);}
 

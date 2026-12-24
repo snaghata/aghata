@@ -1,6 +1,6 @@
 import { H, W, clamp } from '../core/constants.js?h=cac072f25f71f353';
 import { SHELL_X, SHELL_Y, TURTLE_PARTS, TURTLE_SCALE } from '../geometry/turtle-metrics.js?h=1157a1e83c238191';
-import { readTurtleVisual } from '../physics/turtle.js?h=11feba72f4d6a3f1';
+import { readTurtleVisual } from '../physics/turtle.js?h=16ffac904b1a8eff';
 import { svg } from '../ui/svg.js?h=02bc7a6934c5b6a0';
 
 function createTurtleSprite(v){

@@ -3,8 +3,8 @@ import { resetClock } from '../core/clock.js?h=f308c7178a31a26e';
 import { ballState } from '../model/balls.js?h=7b3601d915f3b083';
 import { scene } from '../model/scene.js?h=d219b17088bd9ddc';
 import { sequenceState, startSequencer } from '../model/sequencer.js?h=ea171e9d3f20b8a5';
-import { constrain } from './ball-body.js?h=8eaac944f06b1515';
-import { resetPlayhead } from './playhead.js?h=6070e5221f26a240';
+import { constrain } from './ball-body.js?h=214752e05a5a4f43';
+import { resetPlayhead } from './playhead.js?h=e710ea3d93ce871e';
 
 function returnToSavedPosition(ball){
  if(!ball.anchor)return;

@@ -1,21 +1,21 @@
-import { drumSelection, drumNoteChosen, selectDrumKey, selectDrumLayer } from './drum-selection.js?h=ff6b0a34c02941d0';
-import { drumSlice, openDrumFileMenu, toggleDrumRecording, toggleDrumSlice } from './drum-library-ui.js?h=aca9856a43145d42';
+import { drumSelection, drumNoteChosen, selectDrumKey, selectDrumLayer } from './drum-selection.js?h=258b173b85b777f9';
+import { drumSlice, openDrumFileMenu, toggleDrumRecording, toggleDrumSlice } from './drum-library-ui.js?h=6b68d52ce7e0c57b';
 import { AGHATA_SVGS } from '../ui-source.js?h=3e06c8e9cdaf10ac';
 import { drumLayerNames, drumNote, makeDrumLayer, makeDrumSlot } from '../audio/drum-kit.js?h=60cb442af62a91a3';
-import { readInstrument } from '../audio/patches.js?h=ca9ac83fbfce3c08';
-import { editDrumSelection, editEnvelopePoint, setDrumLayerParameter, setDrumSlotParameter } from '../audio/parameters.js?h=e194910dbc122e43';
-import { recording } from '../audio/recording.js?h=9354c9c7ab25fa4f';
-import { sampleMoveValue } from '../audio/sample-region.js?h=11f30223ea6a0cd7';
+import { readInstrument } from '../audio/patches.js?h=23757306d5797967';
+import { editDrumSelection, editEnvelopePoint, setDrumLayerParameter, setDrumSlotParameter } from '../audio/parameters.js?h=aba471304740fbab';
+import { recording } from '../audio/recording.js?h=773b463738200012';
+import { sampleMoveValue } from '../audio/sample-region.js?h=307db04cd5ffecf3';
 import { music, uiActions, uiUpdates } from '../core/bridge.js?h=680d3db0c957a147';
 import { clamp } from '../core/constants.js?h=cac072f25f71f353';
 import { ballState } from '../model/balls.js?h=7b3601d915f3b083';
-import { noteColor } from '../model/colors.js?h=4c11ec8ebed32677';
-import { refreshSamplerWaveform } from '../render/sampler-waveform.js?h=ea41b6dfee6f6ddb';
-import { noteOutline } from './common.js?h=feed8d6556849c57';
-import { awaken, dragHit, encodeValue, makeHit } from './controls.js?h=c0199d23154dc5df';
+import { noteColor } from '../model/colors.js?h=c8bd5bc0c99498a0';
+import { refreshSamplerWaveform } from '../render/sampler-waveform.js?h=6b8e099c9666e7cd';
+import { noteOutline } from './common.js?h=4e7f00864ec0af32';
+import { awaken, dragHit, encodeValue, makeHit } from './controls.js?h=d590fb4c9117d9ee';
 import { xy } from './coordinates.js?h=5eb520c557ca7699';
 import { adsrPath } from './envelope.js?h=bc56d8cae8d989b6';
-import { bindSampleWaveGestures } from './sampler-gestures.js?h=c7d774d9e3bcceb4';
+import { bindSampleWaveGestures } from './sampler-gestures.js?h=ef514e9aaffe2f60';
 import { sampleViewports, views } from './session.js?h=2aaf0cef49ae6621';
 import { box, cream, font, setText, svg, themeArtwork } from './svg.js?h=02bc7a6934c5b6a0';
 
@@ -168,4 +168,4 @@ function refreshDrum(v=views.advanced){
 }
 
 export { bindDrum, refreshDrum, drumSelection, drumNoteChosen, selectDrumKey, selectDrumLayer };
-export { hideDrumFileMenu, refreshDrumFileMenu, bindDrumFileMenuEvents, importDrumFiles } from './drum-library-ui.js?h=aca9856a43145d42';
+export { hideDrumFileMenu, refreshDrumFileMenu, bindDrumFileMenuEvents, importDrumFiles } from './drum-library-ui.js?h=6b68d52ce7e0c57b';

@@ -2,9 +2,9 @@ import { clamp } from '../core/constants.js?h=cac072f25f71f353';
 import { shapePoints } from '../geometry/deformation.js?h=587ae78c5fa0de7f';
 import { shapeContact, solidWall } from '../geometry/strokes.js?h=99927a141af06378';
 import { ballHit } from '../model/music.js?h=9fb74e44ef19b07f';
-import { ballSoftness, constrain, hasSoftContact, maxCompression, radius, restingImpact, restitution } from './ball-body.js?h=8eaac944f06b1515';
-import { beginCompression, releaseBallShape, stepCompression, tangentMotion } from './springs.js?h=9e37b82ae9fca21f';
-import { applyWallImpact, wallVelocityAt } from './wall-motion.js?h=9213f5d27207b455';
+import { ballSoftness, constrain, hasSoftContact, maxCompression, radius, restingImpact, restitution } from './ball-body.js?h=214752e05a5a4f43';
+import { beginCompression, releaseBallShape, stepCompression, tangentMotion } from './springs.js?h=2ab512c44aaf25fd';
+import { applyWallImpact, wallVelocityAt } from './wall-motion.js?h=bc7ce3061e34dbd7';
 
 // A drawn wall contact follows the closest point of the actual stroke,
 // including an endpoint or a wall which is itself moving or flexing.

@@ -1,11 +1,14 @@
-import { preferences } from '../model/preferences.js?h=802313feef0a32f7';
-import { saveTheme } from '../storage/preferences.js?h=74cce247c8028857';
+import { uiUpdates } from '../core/bridge.js?h=680d3db0c957a147';
+import { playPreview, stopPreview } from '../audio/preview.js?h=d6dd58c2daf5b634';
+import { preferences } from '../model/preferences.js?h=d40609dfaa13c3c5';
+import { saveTheme } from '../storage/preferences.js?h=f652f521ec74b6ad';
 
 // Two scrolling boxes used by every sound menu: KAARNAS SOUNDS (made and
 // saved on this device) and SAMULIS SOUNDS (the app's samulis/ folder).
 // Small ABC / NEWEST buttons above each box's top right corner change its
 // order; the choice is remembered per box for all menus.
-// Item: {name, created, selected, action, remove?, move?}. An item with remove
+// Item: {name, created, selected, action, preview?, remove?, move?}. preview
+// reads the sample for the small play button at the row's right edge. An item with remove
 // can be dragged to the menu's trash, which asks before deleting it; one with
 // move can be dropped on the other box (KAARNAS SOUNDS <-> SAMULIS SOUNDS).
 // On touch the drag starts sideways, so up/down still scrolls.
@@ -57,9 +60,27 @@ function itemButton(item,box){
  return button;
 }
 
+const ICONS={play:'M3 1.5 L13 8 L3 14.5 Z',stop:'M3 3 H13 V13 H3 Z'};
+
+function previewButton(item){
+ const button=document.createElement('button');button.type='button';button.className='menu-preview';
+ const show=playing=>{button.innerHTML=`<svg viewBox="0 0 16 16" aria-hidden="true"><path d="${ICONS[playing?'stop':'play']}"/></svg>`;button.setAttribute('aria-pressed',String(playing));button.ariaLabel=`${playing?'Stop':'Preview'} ${item.name}`;};
+ show(false);
+ button.onclick=()=>{
+  if(button.getAttribute('aria-pressed')==='true'){stopPreview();return;}
+  playPreview(item.preview,()=>show(false)).catch(()=>uiUpdates.status('could not play sample'));show(true);
+ };
+ return button;
+}
+
+function itemRow(item,box){
+ const button=itemButton(item,box);if(!item.preview)return button;
+ const row=document.createElement('div');row.className='menu-row';row.role='presentation';row.append(button,previewButton(item));return row;
+}
+
 function note(text){const div=document.createElement('div');div.className='menu-heading';div.textContent=text;return div;}
 
-function fillBox(list,items,order,empty){list.replaceChildren(...(items.length?sortItems(items,order).map(item=>itemButton(item,list.dataset.box)):[note(empty)]));}
+function fillBox(list,items,order,empty){stopPreview();list.replaceChildren(...(items.length?sortItems(items,order).map(item=>itemRow(item,list.dataset.box)):[note(empty)]));}
 
 // Renders both boxes into container; items = {own:[...], samuli:[...]};
 // what: SOUNDS or KITS.

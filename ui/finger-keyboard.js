@@ -1,8 +1,8 @@
-import { readInstrument } from '../audio/patches.js?h=ca9ac83fbfce3c08';
+import { readInstrument } from '../audio/patches.js?h=23757306d5797967';
 import { music, uiUpdates } from '../core/bridge.js?h=680d3db0c957a147';
 import { ballState } from '../model/balls.js?h=7b3601d915f3b083';
 import { scene } from '../model/scene.js?h=d219b17088bd9ddc';
-import { awaken } from './controls.js?h=c0199d23154dc5df';
+import { awaken } from './controls.js?h=d590fb4c9117d9ee';
 import { viewState, views } from './session.js?h=2aaf0cef49ae6621';
 import { cream, font, svg } from './svg.js?h=02bc7a6934c5b6a0';
 

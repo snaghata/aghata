@@ -1,4 +1,4 @@
-import { preferences } from '../model/preferences.js?h=802313feef0a32f7';
+import { preferences } from '../model/preferences.js?h=d40609dfaa13c3c5';
 import { scene } from '../model/scene.js?h=d219b17088bd9ddc';
 
 // One master bus for the instruments (turtle and meter sounds stay apart):

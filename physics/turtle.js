@@ -6,9 +6,9 @@ import { distanceToSegment } from '../geometry/primitives.js?h=f53e9012af41e496'
 import { shapeSegments } from '../geometry/strokes.js?h=99927a141af06378';
 import { MOUTH_REACH, SHELL_X, SHELL_Y, TURTLE_MARGIN, TURTLE_SCALE } from '../geometry/turtle-metrics.js?h=1157a1e83c238191';
 import { makeShape } from '../model/brush.js?h=0e4901824a4e96dc';
-import { noteColor } from '../model/colors.js?h=4c11ec8ebed32677';
+import { noteColor } from '../model/colors.js?h=c8bd5bc0c99498a0';
 import { historyRedo, historyUndo, rememberDrawing } from '../model/history.js?h=379fe9bc529e3934';
-import { preferences } from '../model/preferences.js?h=802313feef0a32f7';
+import { preferences } from '../model/preferences.js?h=d40609dfaa13c3c5';
 import { currentShapes, scene } from '../model/scene.js?h=d219b17088bd9ddc';
 
 const POOP_INTERVAL_SCALE=5;

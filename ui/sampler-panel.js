@@ -1,15 +1,15 @@
-import { makeSamplerSettings, readInstrument } from '../audio/patches.js?h=ca9ac83fbfce3c08';
-import { recording, startSampleRecording, stopSampleRecording } from '../audio/recording.js?h=9354c9c7ab25fa4f';
-import { sampleMoveValue } from '../audio/sample-region.js?h=11f30223ea6a0cd7';
-import { editEnvelopePoint, setSamplerKnob, setSamplerParameter } from '../audio/parameters.js?h=e194910dbc122e43';
+import { makeSamplerSettings, readInstrument } from '../audio/patches.js?h=23757306d5797967';
+import { recording, startSampleRecording, stopSampleRecording } from '../audio/recording.js?h=773b463738200012';
+import { sampleMoveValue } from '../audio/sample-region.js?h=307db04cd5ffecf3';
+import { editEnvelopePoint, setSamplerKnob, setSamplerParameter } from '../audio/parameters.js?h=aba471304740fbab';
 import { uiUpdates } from '../core/bridge.js?h=680d3db0c957a147';
 import { clamp } from '../core/constants.js?h=cac072f25f71f353';
-import { changeBall } from '../model/ball-controls.js?h=8606ac928d20d3b8';
+import { changeBall } from '../model/ball-controls.js?h=d15b50716c11fb7a';
 import { ballState, defaultProp } from '../model/balls.js?h=7b3601d915f3b083';
-import { awaken, dragHit, encodeValue, makeHit } from './controls.js?h=c0199d23154dc5df';
+import { awaken, dragHit, encodeValue, makeHit } from './controls.js?h=d590fb4c9117d9ee';
 import { xy } from './coordinates.js?h=5eb520c557ca7699';
 import { adsrPath } from './envelope.js?h=bc56d8cae8d989b6';
-import { bindSampleWaveGestures } from './sampler-gestures.js?h=c7d774d9e3bcceb4';
+import { bindSampleWaveGestures } from './sampler-gestures.js?h=ef514e9aaffe2f60';
 import { views } from './session.js?h=2aaf0cef49ae6621';
 import { box, cream, font, inkContrast, svg } from './svg.js?h=02bc7a6934c5b6a0';
 

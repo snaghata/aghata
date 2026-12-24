@@ -2,7 +2,7 @@ import { holdRoute, modulate, openRoute, restSource } from './modulation.js?h=c9
 import { audioRuntime, bendTargets, voicePool } from './context.js?h=c35d209509450bc6';
 import { envelopeAt, envelopeTiming } from './envelope.js?h=148278b7d92317e9';
 import { noiseBuffer, periodic, setLfoWave } from './oscillator.js?h=bb458175414a7742';
-import { sounds } from './patches.js?h=ca9ac83fbfce3c08';
+import { sounds } from './patches.js?h=23757306d5797967';
 
 // Noise modulates the filter cutoff in cents. The squared knob curve keeps the
 // low end subtle while the top reaches about ±4 octaves of cutoff movement.

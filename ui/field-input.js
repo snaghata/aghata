@@ -1,10 +1,10 @@
 import { W } from '../core/constants.js?h=cac072f25f71f353';
-import { routeTools } from '../editing/drawing.js?h=966f5066cffc56eb';
-import { beginFieldGesture, endFieldGesture, moveFieldGesture } from '../editing/field-editor.js?h=e067a210a68e452f';
+import { routeTools } from '../editing/drawing.js?h=336ea14ca48dd38f';
+import { beginFieldGesture, endFieldGesture, moveFieldGesture } from '../editing/field-editor.js?h=b7717ead5eb49779';
 import { editorState } from '../editing/state.js?h=f5a00ade96c986d5';
 import { brush } from '../model/brush.js?h=0e4901824a4e96dc';
 import { scene } from '../model/scene.js?h=d219b17088bd9ddc';
-import { awaken, drawingInputAllowed } from './controls.js?h=c0199d23154dc5df';
+import { awaken, drawingInputAllowed } from './controls.js?h=d590fb4c9117d9ee';
 import { world } from './coordinates.js?h=5eb520c557ca7699';
 import { svg } from './svg.js?h=02bc7a6934c5b6a0';
 

@@ -1,7 +1,7 @@
 import { uiUpdates } from '../core/bridge.js?h=680d3db0c957a147';
-import { preferences } from '../model/preferences.js?h=802313feef0a32f7';
-import { setGravityVector } from '../physics/gravity.js?h=ae2198ff2cdf548d';
-import { saveTheme } from '../storage/preferences.js?h=74cce247c8028857';
+import { preferences } from '../model/preferences.js?h=d40609dfaa13c3c5';
+import { setGravityVector } from '../physics/gravity.js?h=309fb6a946ebfa33';
+import { saveTheme } from '../storage/preferences.js?h=f652f521ec74b6ad';
 import { $ } from './svg.js?h=02bc7a6934c5b6a0';
 
 // GYRO GRAVITY: the iPad's tilt (deviceorientation beta/gamma) becomes one
@@ -10,7 +10,10 @@ import { $ } from './svg.js?h=02bc7a6934c5b6a0';
 const DEG=Math.PI/180,SMOOTHING=.12,DEAD_ZONE=.03,MAX_GRAVITY=3600;
 const smooth={x:0,y:0};let lastTime=0,listening=false,sensorSeen=false,requestId=0,sensorTimer=null;
 
-function screenAngle(){const angle=screen.orientation?.angle??window.orientation??0;return Number(angle)||0;}
+// How far the picture is turned from the device's own upright position.
+// Safari on the iPad reports screen.orientation.angle 0 in landscape, so the
+// lowered bottom edge pulled things to the left; window.orientation is right.
+function screenAngle(){return Number(window.orientation??screen.orientation?.angle)||0;}
 
 // Down direction in the device frame (x right, y toward the top edge) from
 // the W3C Z-X'-Y'' angles, rotated into screen axes (y down).

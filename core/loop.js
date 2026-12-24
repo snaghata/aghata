@@ -1,18 +1,18 @@
 import { audioRuntime } from '../audio/context.js?h=c35d209509450bc6';
-import { readInstrument } from '../audio/patches.js?h=ca9ac83fbfce3c08';
+import { readInstrument } from '../audio/patches.js?h=23757306d5797967';
 import { enabled as diagnosticsEnabled, recordFrame } from './diagnostics.js?h=970b4265cc948b10';
 import { advanceClock } from './clock.js?h=f308c7178a31a26e';
-import { updateSamplerPlayback } from '../audio/sampler.js?h=53ac6f45b22d77d7';
+import { updateSamplerPlayback } from '../audio/sampler.js?h=76e5ec0dbfd244fb';
 import { changes, transport, uiUpdates } from './bridge.js?h=680d3db0c957a147';
 import { loadSelectionControls } from '../editing/selection.js?h=baa89be1f7dbe59a';
 import { ballState } from '../model/balls.js?h=7b3601d915f3b083';
 import { scene } from '../model/scene.js?h=d219b17088bd9ddc';
 import { sequenceState } from '../model/sequencer.js?h=ea171e9d3f20b8a5';
-import { rememberBallVisuals, setVisualBlend } from '../physics/visual-state.js?h=17a094d8e8df1468';
-import { advancePhysics } from '../physics/simulation.js?h=0276fc43b1aabea0';
-import { advanceTurtle } from '../physics/turtle.js?h=11feba72f4d6a3f1';
-import { renderShapes } from '../render/field.js?h=475645ea216e0082';
-import { renderTurtle } from '../render/turtle.js?h=e6734bf96f1694f2';
+import { rememberBallVisuals, setVisualBlend } from '../physics/visual-state.js?h=569235a57eb0c3e8';
+import { advancePhysics } from '../physics/simulation.js?h=0212927ab2a5008a';
+import { advanceTurtle } from '../physics/turtle.js?h=16ffac904b1a8eff';
+import { renderShapes } from '../render/field.js?h=e049661bb3f3fef7';
+import { renderTurtle } from '../render/turtle.js?h=f5a5a612bde2020a';
 import { viewState } from '../ui/session.js?h=2aaf0cef49ae6621';
 
 let prev=0;

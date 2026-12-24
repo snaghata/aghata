@@ -1,8 +1,8 @@
 import { changes, uiUpdates } from '../core/bridge.js?h=680d3db0c957a147';
 import { brush } from '../model/brush.js?h=0e4901824a4e96dc';
-import { colorSourceNote, noteColor } from '../model/colors.js?h=4c11ec8ebed32677';
-import { preferences } from '../model/preferences.js?h=802313feef0a32f7';
-import { saveTheme } from '../storage/preferences.js?h=74cce247c8028857';
+import { colorSourceNote, noteColor } from '../model/colors.js?h=c8bd5bc0c99498a0';
+import { preferences } from '../model/preferences.js?h=d40609dfaa13c3c5';
+import { saveTheme } from '../storage/preferences.js?h=f652f521ec74b6ad';
 import { views } from './session.js?h=2aaf0cef49ae6621';
 import { $, box, svg } from './svg.js?h=02bc7a6934c5b6a0';
 import { refreshPaper } from '../render/paper.js?h=6d628d077c81f9bf';

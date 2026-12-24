@@ -1,5 +1,5 @@
 import { restoreDrumSharing } from '../audio/drum-kit.js?h=60cb442af62a91a3';
-import { decodeSampleBytes } from '../audio/wav.js?h=d71b0d9e1fb84ec1';
+import { decodeSampleBytes } from '../audio/wav.js?h=9b5c3663a114006f';
 
 // SAMULIS SOUNDS: ready-made sounds shipped in the app's samulis/ folder.
 // samulis/index.json lists every file ({file,type,name,created,soundType});

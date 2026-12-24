@@ -1,4 +1,4 @@
-import { LIBRARY_DB } from './sample-library.js?h=b23bc96ae7c5cb53';
+import { LIBRARY_DB } from './sample-library.js?h=ad9de648c4edaad6';
 
 // One file with every saved sound on this device: the sample library
 // (samples, recordings, kits and their audio), instrument presets with their

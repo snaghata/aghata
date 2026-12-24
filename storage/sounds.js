@@ -1,9 +1,9 @@
 import { resumeAudio } from '../audio/context.js?h=c35d209509450bc6';
 import { drumSharedSlots, normalizeDrumKit, restoreDrumSharing } from '../audio/drum-kit.js?h=60cb442af62a91a3';
 import { normalizeEnvelope } from '../audio/envelope.js?h=148278b7d92317e9';
-import { makeSamplerSettings, makeSound, sounds } from '../audio/patches.js?h=ca9ac83fbfce3c08';
-import { updateSamplerSound } from '../audio/sampler.js?h=53ac6f45b22d77d7';
-import { base64ToBytes, bytesToBase64, decodePcmWave, normalizeSample, sampleWav } from '../audio/wav.js?h=d71b0d9e1fb84ec1';
+import { makeSamplerSettings, makeSound, sounds } from '../audio/patches.js?h=23757306d5797967';
+import { updateSamplerSound } from '../audio/sampler.js?h=76e5ec0dbfd244fb';
+import { base64ToBytes, bytesToBase64, decodePcmWave, normalizeSample, sampleWav } from '../audio/wav.js?h=9b5c3663a114006f';
 import { audioEvents, music } from '../core/bridge.js?h=680d3db0c957a147';
 
 // Projects embed every sample they use (sampler and all DRUM slots), so a

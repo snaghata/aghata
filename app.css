@@ -95,6 +95,11 @@ dialog input[type=range]{touch-action:none;}
 .menu-list{max-height:min(34dvh,360px);overflow-y:scroll;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;display:grid;align-content:start;gap:2px;border:1px solid var(--app-ink);scrollbar-width:auto;scrollbar-color:var(--app-ink) transparent;}
 .menu-list::-webkit-scrollbar{width:14px;}.menu-list::-webkit-scrollbar-thumb{background:var(--app-ink);border-radius:7px;border:3px solid var(--app-background);}
 #sound-menu .menu-list button.menu-item,#drum-file-menu .menu-list button.menu-item{text-align:left;font-weight:400;border:0;background:transparent;color:var(--app-ink);padding:7px 8px;}
+.menu-row{display:grid;grid-template-columns:minmax(0,1fr) 44px;}
+.menu-row .menu-item{overflow:hidden;text-overflow:ellipsis;}
+#sound-menu .menu-list button.menu-preview,#drum-file-menu .menu-list button.menu-preview{padding:0;border:0;background:transparent;color:var(--app-ink);display:grid;place-items:center;}
+.menu-preview svg{width:16px;height:16px;fill:currentColor;}
+.menu-list button.menu-preview[aria-pressed=true]{color:var(--selected-tool);}
 .menu-list button.menu-item[aria-selected=true]{color:var(--selected-tool);font-weight:700;}
 .menu-list button.menu-item:active{background:var(--selected-tool);}
 .menu-list .menu-heading{font-weight:700;font-style:italic;padding:6px 8px 2px;border-top:1px solid var(--app-ink);}

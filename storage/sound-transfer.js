@@ -1,8 +1,8 @@
 import { drumSharedSlots } from '../audio/drum-kit.js?h=60cb442af62a91a3';
-import { bytesToBase64, sampleWav } from '../audio/wav.js?h=d71b0d9e1fb84ec1';
-import { addInstrumentPreset, deleteInstrumentPreset, readPresets, readPresetSample } from './presets.js?h=7dcf5420681b7d5c';
-import { addLibrarySample, deleteLibraryKit, deleteLibrarySample, readLibraryKit, readLibrarySample, saveLibraryKit } from './sample-library.js?h=b23bc96ae7c5cb53';
-import { readSamulisKit, readSamulisPreset, readSamulisSample } from './samulis-sounds.js?h=dad9913b7364358c';
+import { bytesToBase64, sampleWav } from '../audio/wav.js?h=9b5c3663a114006f';
+import { addInstrumentPreset, deleteInstrumentPreset, readPresets, readPresetSample } from './presets.js?h=8755c65137c124df';
+import { addLibrarySample, deleteLibraryKit, deleteLibrarySample, readLibraryKit, readLibrarySample, saveLibraryKit } from './sample-library.js?h=ad9de648c4edaad6';
+import { readSamulisKit, readSamulisPreset, readSamulisSample } from './samulis-sounds.js?h=cb5e0301aebafa76';
 
 // Moving sounds between KAARNAS SOUNDS (this device) and SAMULIS SOUNDS (the
 // app's samulis/ folder). Only the Mac's local server (work/serve.py) can

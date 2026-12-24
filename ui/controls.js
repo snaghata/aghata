@@ -1,6 +1,6 @@
 import { resumeAudio } from '../audio/context.js?h=c35d209509450bc6';
 import { clamp } from '../core/constants.js?h=cac072f25f71f353';
-import { preferences } from '../model/preferences.js?h=802313feef0a32f7';
+import { preferences } from '../model/preferences.js?h=d40609dfaa13c3c5';
 import { xy } from './coordinates.js?h=5eb520c557ca7699';
 import { svg } from './svg.js?h=02bc7a6934c5b6a0';
 

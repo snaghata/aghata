@@ -11,6 +11,12 @@ const DEFAULT_THEME={
  selectedToolColor:'#609400'
 };
 
+// showGrid: grid drawing only; snapping follows the grid setting either way.
+// reverb, glue: the master bus (send; compression and drum sidechain), 0–100.
+// collisionFlash: the ball lights up on each collision (visual only).
+const DEFAULT_SETTINGS={showGrid:false,panWidth:77,reverb:50,glue:70,collisionFlash:false};
+const DEFAULT_TURTLE_VOLUMES={kak:1,rousk:1,kave:0};
+
 const preferences={
  keyColors:{...DEFAULT_THEME.keyColors},
  // 'each' note its own colour, or 'octave': middle octave chosen, lower /
@@ -21,19 +27,15 @@ const preferences={
  appColor:DEFAULT_THEME.appColor,
  inkColor:DEFAULT_THEME.inkColor,
  selectedToolColor:DEFAULT_THEME.selectedToolColor,
- turtleVolumes:{kak:1,rousk:1,kave:1},
+ turtleVolumes:{...DEFAULT_TURTLE_VOLUMES},
  rouskChoice:'random',
  restoreAfterTurtle:true,
  finger:false,
  showPins:true,
- // Grid drawing only; snapping follows the grid setting either way.
- showGrid:true,
+ ...DEFAULT_SETTINGS,
  // GYRO GRAVITY starts off every session (motion access needs a tap).
  gyroGravity:false,
  gravityStrength:50,
- panWidth:100,
- // Master bus: REVERB send and GLUE (compression + drum sidechain), 0–100.
- reverb:0,
  // DELAY panel (send opened by the DELAY texture): time synced to the tempo
  // (delayDivision index) or free (delayMs), feedback %, filters Hz, wow %.
  delaySync:true,
@@ -43,15 +45,12 @@ const preferences={
  delayLowpass:6000,
  delayHighpass:120,
  delayWow:20,
- glue:0,
  // Magnet model: 'poles' (opposite signs attract, equal signs repel, force
  // grows with both values) or 'sum' (the signed values add: + pulls, − pushes).
  magnetModel:'poles',
  // DRUM SLICE: 'transient' (detected onsets) or 'equal' (twelve equal parts).
  // Read only when slices are generated, never during playback.
  sliceMethod:'transient',
- // COLLISION FLASH: a brief halo around a ball on each collision (visual only).
- collisionFlash:false,
  // SELECTION BOX: 'keep' shows the selection's bounds after selecting,
  // 'drag' shows the rectangle only while dragging it out.
  selectionBox:'keep',
@@ -62,4 +61,4 @@ const preferences={
  soundSort:{own:'newest',samuli:'abc'}
 };
 
-export { preferences, DEFAULT_THEME };
+export { preferences, DEFAULT_THEME, DEFAULT_SETTINGS, DEFAULT_TURTLE_VOLUMES };

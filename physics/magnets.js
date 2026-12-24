@@ -2,8 +2,8 @@ import { H, W, clamp } from '../core/constants.js?h=cac072f25f71f353';
 import { distanceToSegment } from '../geometry/primitives.js?h=f53e9012af41e496';
 import { shapeCentre, shapeSegments, solidWall, wrappedDelta } from '../geometry/strokes.js?h=99927a141af06378';
 import { ballState } from '../model/balls.js?h=7b3601d915f3b083';
-import { preferences } from '../model/preferences.js?h=802313feef0a32f7';
-import { wallCentre, wallImpulse, wallMobility } from './wall-motion.js?h=9213f5d27207b455';
+import { preferences } from '../model/preferences.js?h=d40609dfaa13c3c5';
+import { wallCentre, wallImpulse, wallMobility } from './wall-motion.js?h=bc7ce3061e34dbd7';
 
 // Strength between two magnets; positive pulls them together, negative pushes
 // them apart. 'poles': opposite signs attract and equal signs repel, scaled by

@@ -9,7 +9,7 @@ import { pointBounds } from '../geometry/strokes.js?h=99927a141af06378';
 import { ballState } from '../model/balls.js?h=7b3601d915f3b083';
 import { rememberPlayheadPaths } from '../model/history.js?h=379fe9bc529e3934';
 import { scene } from '../model/scene.js?h=d219b17088bd9ddc';
-import { placePlayheadOnRoute, replacePlayheadPaths, resetPlayhead } from '../physics/playhead.js?h=6070e5221f26a240';
+import { placePlayheadOnRoute, replacePlayheadPaths, resetPlayhead } from '../physics/playhead.js?h=e710ea3d93ce871e';
 
 function appendPlayheadPath(index,points){
  const [path]=normalizePlayheadPaths([points]);if(!path)return false;

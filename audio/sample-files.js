@@ -1,5 +1,5 @@
-import { sounds } from './patches.js?h=ca9ac83fbfce3c08';
-import { decodeSampleBytes, normalizeSample } from './wav.js?h=d71b0d9e1fb84ec1';
+import { sounds } from './patches.js?h=23757306d5797967';
+import { decodeSampleBytes, normalizeSample } from './wav.js?h=9b5c3663a114006f';
 import { audioEvents, music } from '../core/bridge.js?h=680d3db0c957a147';
 
 function setBallSample(i,buffer,name='sample.wav',reset=true){

@@ -1,4 +1,4 @@
-import { resumeAudio } from './context.js?h=c35d209509450bc6';
+import { audioRuntime, resumeAudio } from './context.js?h=c35d209509450bc6';
 import { clamp } from '../core/constants.js?h=cac072f25f71f353';
 
 function normalizeSample(buffer){
@@ -51,8 +51,10 @@ function base64ToBytes(value){
  return data.buffer;
 }
 
+// Before the first touch there is no audio context, and iPadOS must not get
+// one yet: a sound loaded at start is decoded without it.
 async function decodeSampleBytes(bytes){
- const context=resumeAudio();if(!context)throw Error('Audio unavailable');
+ const context=audioRuntime.context?resumeAudio():new OfflineAudioContext(1,1,44100);if(!context)throw Error('Audio unavailable');
  return context.decodeAudioData(bytes.slice(0)).catch(()=>decodePcmWave(context,bytes));
 }
 

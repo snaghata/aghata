@@ -1,15 +1,16 @@
-import { readInstrument } from '../audio/patches.js?h=ca9ac83fbfce3c08';
-import { setInstrumentType } from '../audio/parameters.js?h=e194910dbc122e43';
-import { setBallSample } from '../audio/sample-files.js?h=f4a15fdd787a1862';
-import { sampleWav } from '../audio/wav.js?h=d71b0d9e1fb84ec1';
+import { stopPreview } from '../audio/preview.js?h=d6dd58c2daf5b634';
+import { readInstrument } from '../audio/patches.js?h=23757306d5797967';
+import { setInstrumentType } from '../audio/parameters.js?h=aba471304740fbab';
+import { setBallSample } from '../audio/sample-files.js?h=bda3f85803c66706';
+import { decodeSampleBytes, sampleWav } from '../audio/wav.js?h=9b5c3663a114006f';
 import { uiUpdates } from '../core/bridge.js?h=680d3db0c957a147';
 import { ballState } from '../model/balls.js?h=7b3601d915f3b083';
-import { applyDrumKit, loadDrumKit, saveDrumKit } from '../storage/drum-kits.js?h=a8ec3f0e042c58d8';
-import { applyInstrumentPreset, deleteInstrumentPreset, loadInstrumentPreset, presetEntry, readPresets, saveInstrumentPreset } from '../storage/presets.js?h=7dcf5420681b7d5c';
-import { deleteLibraryKit, deleteLibrarySample, listLibraryKits, listLibrarySamples, readLibrarySample } from '../storage/sample-library.js?h=b23bc96ae7c5cb53';
-import { listSamulisSounds, readSamulisKit, readSamulisPreset, readSamulisSample } from '../storage/samulis-sounds.js?h=dad9913b7364358c';
-import { loadingBoxes, renderSoundBoxes, resetSaveTarget, saveTarget } from './sound-lists.js?h=976127e7011b53d4';
-import { deleteSamulis, moveToKaarna, moveToSamulis, samulisWritable, writeSamulisKit, writeSamulisPreset } from '../storage/sound-transfer.js?h=9ed33031f3b7164e';
+import { applyDrumKit, loadDrumKit, saveDrumKit } from '../storage/drum-kits.js?h=c5f72630c9e15e6e';
+import { applyInstrumentPreset, deleteInstrumentPreset, loadInstrumentPreset, presetEntry, readPresetSample, readPresets, saveInstrumentPreset } from '../storage/presets.js?h=8755c65137c124df';
+import { deleteLibraryKit, deleteLibrarySample, listLibraryKits, listLibrarySamples, readLibrarySample } from '../storage/sample-library.js?h=ad9de648c4edaad6';
+import { listSamulisSounds, readSamulisKit, readSamulisPreset, readSamulisSample } from '../storage/samulis-sounds.js?h=cb5e0301aebafa76';
+import { loadingBoxes, renderSoundBoxes, resetSaveTarget, saveTarget } from './sound-lists.js?h=a8a4ba71647ef935';
+import { deleteSamulis, moveToKaarna, moveToSamulis, samulisWritable, writeSamulisKit, writeSamulisPreset } from '../storage/sound-transfer.js?h=ccb13384a18ab4a1';
 import { viewState } from './session.js?h=2aaf0cef49ae6621';
 import { $, placeMenu } from './svg.js?h=02bc7a6934c5b6a0';
 
@@ -48,11 +49,11 @@ async function refreshPresetMenu(){
   items.own=kits.map(kit=>({name:kit.name,created:kit.created,selected:kit.name===name,action:()=>loadKit(kit),remove:()=>removed(deleteLibraryKit(kit.id),kit.name),move:toSamuli({kind:'kit',id:kit.id,name:kit.name})}));
   items.samuli=samuli.filter(e=>e.type==='kit').map(e=>({name:e.name,created:e.created,selected:e.name===name,action:()=>loadSamulisKit(e),...samuliExtras(e)}));
  }else{
-  items.own=readPresets().filter(p=>p.sound?.type===type).map(p=>({name:p.name,created:p.created,selected:p.name===name,action:()=>loadPreset(p.name),remove:()=>removed(deleteInstrumentPreset(p.name,type),p.name),move:toSamuli({kind:'preset',name:p.name,type})}));
-  items.samuli=samuli.filter(e=>e.type==='preset'&&e.soundType===type).map(e=>({name:e.name,created:e.created,selected:e.name===name,action:()=>loadSamulisPreset(e),...samuliExtras(e)}));
+  items.own=readPresets().filter(p=>p.sound?.type===type).map(p=>({name:p.name,created:p.created,selected:p.name===name,action:()=>loadPreset(p.name),...presetPreview(type,()=>readPresetSample(p.name)),remove:()=>removed(deleteInstrumentPreset(p.name,type),p.name),move:toSamuli({kind:'preset',name:p.name,type})}));
+  items.samuli=samuli.filter(e=>e.type==='preset'&&e.soundType===type).map(e=>({name:e.name,created:e.created,selected:e.name===name,action:()=>loadSamulisPreset(e),...presetPreview(type,async()=>(await readSamulisPreset(e)).sampleBytes),...samuliExtras(e)}));
   if(type==='sample'){
-   items.own.push(...samples.filter(e=>e.kind!=='recorded').map(e=>({name:e.name,created:e.created,selected:false,action:()=>loadSampleInto(e.name,()=>readLibrarySample(e.id)),remove:()=>removed(deleteLibrarySample(e.id),e.name),move:toSamuli({kind:'sample',id:e.id,name:e.name})})));
-   items.samuli.push(...samuli.filter(e=>e.type==='sample').map(e=>({name:e.name,created:e.created,selected:false,action:()=>loadSampleInto(e.name,()=>readSamulisSample(e)),...samuliExtras(e)})));
+   items.own.push(...samples.filter(e=>e.kind!=='recorded').map(e=>({name:e.name,created:e.created,selected:false,action:()=>loadSampleInto(e.name,()=>readLibrarySample(e.id)),preview:()=>readLibrarySample(e.id),remove:()=>removed(deleteLibrarySample(e.id),e.name),move:toSamuli({kind:'sample',id:e.id,name:e.name})})));
+   items.samuli.push(...samuli.filter(e=>e.type==='sample').map(e=>({name:e.name,created:e.created,selected:false,action:()=>loadSampleInto(e.name,()=>readSamulisSample(e)),preview:()=>readSamulisSample(e),...samuliExtras(e)})));
   }
  }
  renderSoundBoxes(boxes,items,type==='drum'?{own:'no saved kits',samuli:'no kits yet'}:{own:'no saved sounds',samuli:'no sounds yet'},what);
@@ -68,6 +69,9 @@ async function transferred(job,name,box){
  try{await job;uiUpdates.status(`${name} moved to ${box}`);}catch(error){uiUpdates.status(error?.message?.includes('Mac')?error.message:'could not move');}
  await refreshPresetMenu();
 }
+
+// A sampler preset is heard as its bare sample; a synth sound has none.
+function presetPreview(type,read){return type==='sample'?{preview:async()=>decodeSampleBytes(await read())}:{};}
 
 async function loadSamulisKit(entry){
  const ball=menuBall;
@@ -93,7 +97,7 @@ async function loadKit(kit){
  try{if(await loadDrumKit(menuBall,kit.id)){hideSoundMenu();uiUpdates.all();uiUpdates.status(kit.name);}}catch{uiUpdates.status('could not load kit');}
 }
 
-function hideSoundMenu(){$('sound-menu').hidden=true;}
+function hideSoundMenu(){stopPreview();$('sound-menu').hidden=true;}
 
 function openSoundMenu(anchor){
  const menu=$('sound-menu');if(!menu.hidden){hideSoundMenu();return;}

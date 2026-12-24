@@ -1,26 +1,26 @@
 import { beginParameterChange, parameterValue, setParameter } from '../editing/parameters.js?h=1747b3c8f6dce2bc';
-import { readInstrument } from '../audio/patches.js?h=ca9ac83fbfce3c08';
-import { newDrawingProject } from '../storage/projects.js?h=f0ba7f77dcce89da';
+import { readInstrument } from '../audio/patches.js?h=23757306d5797967';
+import { newDrawingProject } from '../storage/projects.js?h=9f32c9fcc954c965';
 import { changes, music, transport, uiActions, uiUpdates } from '../core/bridge.js?h=680d3db0c957a147';
-import { RANDOM_STYLE_COUNT, chooseMaterial, chooseNote, clearDrawing, generateRandomDrawing, selectDrawingBank } from '../editing/drawing.js?h=966f5066cffc56eb';
+import { RANDOM_STYLE_COUNT, chooseMaterial, chooseNote, clearDrawing, generateRandomDrawing, selectDrawingBank } from '../editing/drawing.js?h=336ea14ca48dd38f';
 import { applySelectionOperation, selectAllShapes } from '../editing/selection.js?h=baa89be1f7dbe59a';
 import { ballState } from '../model/balls.js?h=7b3601d915f3b083';
 import { brush } from '../model/brush.js?h=0e4901824a4e96dc';
-import { defaultKeyColors } from '../model/colors.js?h=4c11ec8ebed32677';
+import { defaultKeyColors } from '../model/colors.js?h=c8bd5bc0c99498a0';
 import { redoDrawing, undoDrawing } from '../model/history.js?h=379fe9bc529e3934';
-import { preferences } from '../model/preferences.js?h=802313feef0a32f7';
+import { preferences } from '../model/preferences.js?h=d40609dfaa13c3c5';
 import { scene } from '../model/scene.js?h=d219b17088bd9ddc';
-import { toggleTurtle } from '../physics/turtle.js?h=11feba72f4d6a3f1';
+import { toggleTurtle } from '../physics/turtle.js?h=16ffac904b1a8eff';
 import { toolbarArtwork } from './layout-map.js?h=5f2aa777d3e4dade';
-import { bindToolCells, refreshToolCells } from './tool-cells.js?h=9b73cb8755ad426d';
-import { barFraction, createBar, setBar } from './bar-slider.js?h=d5c2414fce317f7d';
-import { bindMasterPanel, refreshMasterPanel } from './master-panel.js?h=87b94c122aa902b5';
-import { awaken, doubling, dragHit, makeHit, range } from './controls.js?h=c0199d23154dc5df';
-import { saveProject } from './project-menu.js?h=55071647e053d11b';
+import { bindToolCells, refreshToolCells } from './tool-cells.js?h=c5ad3a468a4360ae';
+import { barFraction, createBar, setBar } from './bar-slider.js?h=2ced377aa55794c3';
+import { bindMasterPanel, refreshMasterPanel } from './master-panel.js?h=569ec793e5c21652';
+import { awaken, doubling, dragHit, makeHit, range } from './controls.js?h=d590fb4c9117d9ee';
+import { saveProject } from './project-menu.js?h=87d37f70d236edcc';
 import { viewState, views } from './session.js?h=2aaf0cef49ae6621';
 import { $, box, cream, label, setText, svg } from './svg.js?h=02bc7a6934c5b6a0';
-import { saveTheme } from '../storage/preferences.js?h=74cce247c8028857';
-import { refreshGyroSettings } from './tilt.js?h=c0c661f606fef814';
+import { saveTheme } from '../storage/preferences.js?h=f652f521ec74b6ad';
+import { refreshGyroSettings } from './tilt.js?h=eedbfa4963edf471';
 
 function refreshToolSelection(v){
  // Several tool names share one cycling cell (SHAPE: rectangle, ellipse, line).

@@ -1,6 +1,6 @@
 import { H, W } from '../core/constants.js?h=cac072f25f71f353';
 import { uiUpdates } from '../core/bridge.js?h=680d3db0c957a147';
-import { preferences } from '../model/preferences.js?h=802313feef0a32f7';
+import { preferences } from '../model/preferences.js?h=d40609dfaa13c3c5';
 import { paperLook } from '../render/paper.js?h=6d628d077c81f9bf';
 import { viewState } from './session.js?h=2aaf0cef49ae6621';
 

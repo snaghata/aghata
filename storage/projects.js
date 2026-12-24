@@ -1,6 +1,6 @@
 import { changes, music, sceneEvents } from '../core/bridge.js?h=680d3db0c957a147';
 import { historyUndo, historyRedo } from '../model/history.js?h=379fe9bc529e3934';
-import { cancelTurtleVisit } from '../physics/turtle.js?h=11feba72f4d6a3f1';
+import { cancelTurtleVisit } from '../physics/turtle.js?h=16ffac904b1a8eff';
 import { clamp } from '../core/constants.js?h=cac072f25f71f353';
 import { editorState } from '../editing/state.js?h=f5a00ade96c986d5';
 import { normalizePlayheadPaths } from '../geometry/routes.js?h=865b4df3c307c3aa';
@@ -11,11 +11,11 @@ import { normalizeScale } from '../model/music.js?h=9fb74e44ef19b07f';
 import { scene } from '../model/scene.js?h=d219b17088bd9ddc';
 import { sequenceState } from '../model/sequencer.js?h=ea171e9d3f20b8a5';
 import { normalizeLoopSettings } from '../model/timing.js?h=9eebb925a2d246d4';
-import { normalizeJoints } from '../physics/joints.js?h=03b80c69bfb1c531';
-import { constrain } from '../physics/ball-body.js?h=8eaac944f06b1515';
-import { resetPlayhead } from '../physics/playhead.js?h=6070e5221f26a240';
-import { releaseAllPlayheads, releasePlayheadContacts } from '../physics/playhead-notes.js?h=44324d5e71e3f556';
-import { applyRestoredSounds, prepareSounds, serializeSounds } from './sounds.js?h=30bac71a738b95fb';
+import { normalizeJoints } from '../physics/joints.js?h=b2f60fad66027d63';
+import { constrain } from '../physics/ball-body.js?h=214752e05a5a4f43';
+import { resetPlayhead } from '../physics/playhead.js?h=e710ea3d93ce871e';
+import { releaseAllPlayheads, releasePlayheadContacts } from '../physics/playhead-notes.js?h=ffbd343cc7c65a85';
+import { applyRestoredSounds, prepareSounds, serializeSounds } from './sounds.js?h=7044082d7cd54035';
 
 // Name of the open project: recordings remember it for the sample library.
 const projectInfo={name:defaultProjectName()};

@@ -3,13 +3,13 @@ import { crossedBeat } from '../core/clock.js?h=f308c7178a31a26e';
 import { H, W, clamp } from '../core/constants.js?h=cac072f25f71f353';
 import { wrapCoordinate } from '../geometry/primitives.js?h=f53e9012af41e496';
 import { overlapsMaterial, shapeCentre, solidWall, wrappedDelta } from '../geometry/strokes.js?h=99927a141af06378';
-import { flashBall } from '../model/collision-flash.js?h=d71bf5b46b6e7f22';
+import { flashBall } from '../model/collision-flash.js?h=c2eee6b6dc9cbff6';
 import { scene } from '../model/scene.js?h=d219b17088bd9ddc';
 import { loopBeats } from '../model/timing.js?h=9eebb925a2d246d4';
-import { advanceBallShape, ballSoftness, constrain, edgeBoundary, edgeContactMap, hasSoftContact, maxCompression, radius, recoverBallSpeed, coastBall, restingImpact, restitution } from './ball-body.js?h=8eaac944f06b1515';
-import { FREE_MAX_SPEED, gravity, gravityActive } from './gravity.js?h=ae2198ff2cdf548d';
-import { advanceDrawnContact, collideDrawnWalls } from './drawn-contacts.js?h=03e166d56f79919a';
-import { beginCompression, releaseBallShape, stepCompression, tangentMotion } from './springs.js?h=9e37b82ae9fca21f';
+import { advanceBallShape, ballSoftness, constrain, edgeBoundary, edgeContactMap, hasSoftContact, maxCompression, radius, recoverBallSpeed, coastBall, restingImpact, restitution } from './ball-body.js?h=214752e05a5a4f43';
+import { FREE_MAX_SPEED, gravity, gravityActive } from './gravity.js?h=309fb6a946ebfa33';
+import { advanceDrawnContact, collideDrawnWalls } from './drawn-contacts.js?h=64bb8fcb72de275c';
+import { beginCompression, releaseBallShape, stepCompression, tangentMotion } from './springs.js?h=2ab512c44aaf25fd';
 
 function advanceFieldAxis(ball,axis,dt,scale){
  const contacts=edgeContactMap(ball),velocityKey=axis==='x'?'vx':'vy',other=axis==='x'?'y':'x',otherVelocity=axis==='x'?'vy':'vx';

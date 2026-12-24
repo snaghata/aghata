@@ -1,12 +1,12 @@
 import { clamp } from '../core/constants.js?h=cac072f25f71f353';
-import { silenceBall } from './engine.js?h=79413ef9eca2c375';
+import { silenceBall } from './engine.js?h=868f3d85fcc3d67b';
 import { MAX_RELEASE_START } from './envelope.js?h=148278b7d92317e9';
 import { smoothWaveSeam, smoothWaveSpan } from './oscillator.js?h=bb458175414a7742';
-import { sounds } from './patches.js?h=ca9ac83fbfce3c08';
-import { sampleMinimumWidth, setSampleBoundary, setSampleMove } from './sample-region.js?h=11f30223ea6a0cd7';
+import { sounds } from './patches.js?h=23757306d5797967';
+import { sampleMinimumWidth, setSampleBoundary, setSampleMove } from './sample-region.js?h=307db04cd5ffecf3';
 import { normalizeEnvelope } from './envelope.js?h=148278b7d92317e9';
-import { updateSamplerSound } from './sampler.js?h=53ac6f45b22d77d7';
-import { updateLiveSound } from './synth.js?h=7c3c772fdbe80f81';
+import { updateSamplerSound } from './sampler.js?h=76e5ec0dbfd244fb';
+import { updateLiveSound } from './synth.js?h=ace84b8cf02d7e5d';
 
 // UI parameters are expressed in the patch's native units. Only controls
 // that supported live modulation in 32b update the active audio nodes.

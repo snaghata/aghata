@@ -9,10 +9,10 @@ import { ballState } from '../model/balls.js?h=7b3601d915f3b083';
 import { BRUSH_LABELS, brush, brushOf, makeShape, newBrushSeed, nextBrush } from '../model/brush.js?h=0e4901824a4e96dc';
 import { rememberDrawing } from '../model/history.js?h=379fe9bc529e3934';
 import { currentShapes, scene } from '../model/scene.js?h=d219b17088bd9ddc';
-import { preferences } from '../model/preferences.js?h=802313feef0a32f7';
-import { radius } from '../physics/ball-body.js?h=8eaac944f06b1515';
-import { createJoint, jointNear, removeJoint } from '../physics/joints.js?h=03b80c69bfb1c531';
-import { pinDrawnShape, unpinDrawnShape } from '../physics/wall-motion.js?h=9213f5d27207b455';
+import { preferences } from '../model/preferences.js?h=d40609dfaa13c3c5';
+import { radius } from '../physics/ball-body.js?h=214752e05a5a4f43';
+import { createJoint, jointNear, removeJoint } from '../physics/joints.js?h=b2f60fad66027d63';
+import { pinDrawnShape, unpinDrawnShape } from '../physics/wall-motion.js?h=bc7ce3061e34dbd7';
 
 function randomBetween(min,max){return min+Math.random()*(max-min);}
 

@@ -1,17 +1,18 @@
-import { readInstrument } from '../audio/patches.js?h=ca9ac83fbfce3c08';
-import { recording, startSampleRecording, stopSampleRecording } from '../audio/recording.js?h=9354c9c7ab25fa4f';
+import { stopPreview } from '../audio/preview.js?h=d6dd58c2daf5b634';
+import { readInstrument } from '../audio/patches.js?h=23757306d5797967';
+import { recording, startSampleRecording, stopSampleRecording } from '../audio/recording.js?h=773b463738200012';
 import { sliceBoundaries } from '../audio/sample-analysis.js?h=cccdc903a1b9f184';
-import { loadSample, setDrumSample, setDrumSlices } from '../audio/sample-files.js?h=f4a15fdd787a1862';
-import { decodeSampleBytes } from '../audio/wav.js?h=d71b0d9e1fb84ec1';
+import { loadSample, setDrumSample, setDrumSlices } from '../audio/sample-files.js?h=bda3f85803c66706';
+import { decodeSampleBytes } from '../audio/wav.js?h=9b5c3663a114006f';
 import { uiUpdates } from '../core/bridge.js?h=680d3db0c957a147';
-import { preferences } from '../model/preferences.js?h=802313feef0a32f7';
+import { preferences } from '../model/preferences.js?h=d40609dfaa13c3c5';
 import { ballState } from '../model/balls.js?h=7b3601d915f3b083';
-import { projectInfo } from '../storage/projects.js?h=f0ba7f77dcce89da';
-import { addLibrarySample, deleteLibrarySample, listLibrarySamples, nextRecordedName, readLibrarySample } from '../storage/sample-library.js?h=b23bc96ae7c5cb53';
-import { listSamulisSounds, readSamulisSample } from '../storage/samulis-sounds.js?h=dad9913b7364358c';
-import { loadingBoxes, renderSoundBoxes, resetSaveTarget, saveTarget } from './sound-lists.js?h=976127e7011b53d4';
-import { deleteSamulis, moveToKaarna, moveToSamulis, samulisWritable, writeSamulisSample } from '../storage/sound-transfer.js?h=9ed33031f3b7164e';
-import { drumSelection } from './drum-selection.js?h=ff6b0a34c02941d0';
+import { projectInfo } from '../storage/projects.js?h=9f32c9fcc954c965';
+import { addLibrarySample, deleteLibrarySample, listLibrarySamples, nextRecordedName, readLibrarySample } from '../storage/sample-library.js?h=ad9de648c4edaad6';
+import { listSamulisSounds, readSamulisSample } from '../storage/samulis-sounds.js?h=cb5e0301aebafa76';
+import { loadingBoxes, renderSoundBoxes, resetSaveTarget, saveTarget } from './sound-lists.js?h=a8a4ba71647ef935';
+import { deleteSamulis, moveToKaarna, moveToSamulis, samulisWritable, writeSamulisSample } from '../storage/sound-transfer.js?h=ccb13384a18ab4a1';
+import { drumSelection } from './drum-selection.js?h=258b173b85b777f9';
 import { $, placeMenu } from './svg.js?h=02bc7a6934c5b6a0';
 
 // SLICE is an editor mode, not kit data: turning it off keeps the regions.
@@ -51,7 +52,7 @@ function toggleDrumRecording(){
 
 // FILE: LOAD (audio files from the device) and SAVE (a named copy of the
 // current slot sample) side by side, then the KAARNAS / SAMULIS SOUNDS boxes.
-function hideDrumFileMenu(){$('drum-file-menu').hidden=true;}
+function hideDrumFileMenu(){stopPreview();$('drum-file-menu').hidden=true;}
 
 async function loadIntoSlot(read,name){
  const ball=ballState.selectedBall,{slot}=drumSelection();
@@ -65,8 +66,8 @@ async function refreshDrumFileMenu(){
  const transfer=async(job,name,box)=>{try{await job;uiUpdates.status(`${name} moved to ${box}`);}catch{uiUpdates.status('could not move');}await refreshDrumFileMenu();};
  renderSoundBoxes(boxes,{
   // Old automatic recordings (kind 'recorded') stay stored but are not listed.
-  own:library.filter(e=>e.kind!=='recorded').map(e=>({name:e.name,created:e.created,action:()=>loadIntoSlot(()=>readLibrarySample(e.id),e.name),remove:async()=>{try{await deleteLibrarySample(e.id);uiUpdates.status(`${e.name} deleted`);}catch{uiUpdates.status('could not delete');}await refreshDrumFileMenu();},...(writable?{move:()=>transfer(moveToSamulis({kind:'sample',id:e.id,name:e.name}),e.name,'SAMULIS SOUNDS')}:{})})),
-  samuli:samuli.filter(e=>e.type==='sample').map(e=>({name:e.name,created:e.created,action:()=>loadIntoSlot(()=>readSamulisSample(e),e.name),...(writable?{move:()=>transfer(moveToKaarna(e),e.name,'KAARNAS SOUNDS'),remove:async()=>{try{await deleteSamulis(e);uiUpdates.status(`${e.name} deleted`);}catch{uiUpdates.status('could not delete');}await refreshDrumFileMenu();}}:{})}))
+  own:library.filter(e=>e.kind!=='recorded').map(e=>({name:e.name,created:e.created,action:()=>loadIntoSlot(()=>readLibrarySample(e.id),e.name),preview:()=>readLibrarySample(e.id),remove:async()=>{try{await deleteLibrarySample(e.id);uiUpdates.status(`${e.name} deleted`);}catch{uiUpdates.status('could not delete');}await refreshDrumFileMenu();},...(writable?{move:()=>transfer(moveToSamulis({kind:'sample',id:e.id,name:e.name}),e.name,'SAMULIS SOUNDS')}:{})})),
+  samuli:samuli.filter(e=>e.type==='sample').map(e=>({name:e.name,created:e.created,action:()=>loadIntoSlot(()=>readSamulisSample(e),e.name),preview:()=>readSamulisSample(e),...(writable?{move:()=>transfer(moveToKaarna(e),e.name,'KAARNAS SOUNDS'),remove:async()=>{try{await deleteSamulis(e);uiUpdates.status(`${e.name} deleted`);}catch{uiUpdates.status('could not delete');}await refreshDrumFileMenu();}}:{})}))
  },{own:'no saved samples',samuli:'no samples yet'});
  placeMenu($('drum-file-menu'));
 }

@@ -1,5 +1,5 @@
 import { drumSharedSlots, restoreDrumSharing } from '../audio/drum-kit.js?h=60cb442af62a91a3';
-import { decodeSampleBytes, sampleWav } from '../audio/wav.js?h=d71b0d9e1fb84ec1';
+import { decodeSampleBytes, sampleWav } from '../audio/wav.js?h=9b5c3663a114006f';
 
 // Global (not per project) library in IndexedDB. Metadata stores are read for
 // lists; audio bytes live in their own store and are read only when a sample

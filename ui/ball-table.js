@@ -1,19 +1,19 @@
 import { uiActions, uiUpdates } from '../core/bridge.js?h=680d3db0c957a147';
 import { clamp } from '../core/constants.js?h=cac072f25f71f353';
-import { routeTools } from '../editing/drawing.js?h=966f5066cffc56eb';
-import { changeBall, toggleBall } from '../model/ball-controls.js?h=8606ac928d20d3b8';
+import { routeTools } from '../editing/drawing.js?h=336ea14ca48dd38f';
+import { changeBall, toggleBall } from '../model/ball-controls.js?h=d15b50716c11fb7a';
 import { ballState, defaultProp } from '../model/balls.js?h=7b3601d915f3b083';
 import { HIT_SIZE_STEPS, displayedHitSize, physicalHitSize } from '../model/ball-size.js?h=627060de06989935';
 import { brush } from '../model/brush.js?h=0e4901824a4e96dc';
 import { scene } from '../model/scene.js?h=d219b17088bd9ddc';
 import { defaultLoopValue, loopChoices, loopLabel, nearestLoopValue, secondsLabel } from '../model/timing.js?h=9eebb925a2d246d4';
-import { setBatMode } from '../physics/bat.js?h=b1a8565467160746';
-import { routeCycle, setBallPlayMode, setPlayheadDirection, setPlayheadPathMode } from '../physics/playhead.js?h=6070e5221f26a240';
-import { setPlayheadNoteMode } from '../physics/playhead-notes.js?h=44324d5e71e3f556';
-import { dragHit, makeHit, range } from './controls.js?h=c0199d23154dc5df';
+import { setBatMode } from '../physics/bat.js?h=667ff8b9702bca21';
+import { routeCycle, setBallPlayMode, setPlayheadDirection, setPlayheadPathMode } from '../physics/playhead.js?h=e710ea3d93ce871e';
+import { setPlayheadNoteMode } from '../physics/playhead-notes.js?h=ffbd343cc7c65a85';
+import { dragHit, makeHit, range } from './controls.js?h=d590fb4c9117d9ee';
 import { views } from './session.js?h=2aaf0cef49ae6621';
 import { cream, setText, svg } from './svg.js?h=02bc7a6934c5b6a0';
-import { keyboard, toggleKeyboard } from './finger-keyboard.js?h=e1fc6d20e8f108cf';
+import { keyboard, toggleKeyboard } from './finger-keyboard.js?h=db79a5d72c8ef4a7';
 
 // Columns of the table, left to right (after the ball icon column). The
 // same loop column is the Position Looper interval of a hit ball and the

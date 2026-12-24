@@ -1,8 +1,8 @@
 import { uiUpdates } from '../core/bridge.js?h=680d3db0c957a147';
 import { scene } from '../model/scene.js?h=d219b17088bd9ddc';
-import { saveLooperPositions, toggleLooper, toggleLooperSync } from '../physics/global-play.js?h=385c24fddfa8a2dc';
-import { dragHit, makeHit, range } from './controls.js?h=c0199d23154dc5df';
-import { createBar, setBar } from './bar-slider.js?h=d5c2414fce317f7d';
+import { saveLooperPositions, toggleLooper, toggleLooperSync } from '../physics/global-play.js?h=d2a0869296b57813';
+import { dragHit, makeHit, range } from './controls.js?h=d590fb4c9117d9ee';
+import { createBar, setBar } from './bar-slider.js?h=2ced377aa55794c3';
 import { views } from './session.js?h=2aaf0cef49ae6621';
 import { $, box, cream, setText } from './svg.js?h=02bc7a6934c5b6a0';
 

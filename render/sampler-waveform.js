@@ -1,5 +1,5 @@
-import { readInstrument } from '../audio/patches.js?h=ca9ac83fbfce3c08';
-import { samplerRegion } from '../audio/sample-region.js?h=11f30223ea6a0cd7';
+import { readInstrument } from '../audio/patches.js?h=23757306d5797967';
+import { samplerRegion } from '../audio/sample-region.js?h=307db04cd5ffecf3';
 import { audioTelemetry } from '../core/bridge.js?h=680d3db0c957a147';
 import { clamp } from '../core/constants.js?h=cac072f25f71f353';
 import { ballState } from '../model/balls.js?h=7b3601d915f3b083';

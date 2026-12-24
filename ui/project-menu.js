@@ -1,7 +1,7 @@
-import { loadSample } from '../audio/sample-files.js?h=f4a15fdd787a1862';
+import { loadSample } from '../audio/sample-files.js?h=bda3f85803c66706';
 import { uiUpdates } from '../core/bridge.js?h=680d3db0c957a147';
 import { ballState } from '../model/balls.js?h=7b3601d915f3b083';
-import { projectData, projectInfo, restoreProject } from '../storage/projects.js?h=f0ba7f77dcce89da';
+import { projectData, projectInfo, restoreProject } from '../storage/projects.js?h=9f32c9fcc954c965';
 import { viewState } from './session.js?h=2aaf0cef49ae6621';
 import { $ } from './svg.js?h=02bc7a6934c5b6a0';
 

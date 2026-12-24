@@ -1,5 +1,5 @@
 import { transport, uiActions } from '../core/bridge.js?h=680d3db0c957a147';
-import { makeHit } from './controls.js?h=c0199d23154dc5df';
+import { makeHit } from './controls.js?h=d590fb4c9117d9ee';
 import { removeEchoArtwork } from './layout-map.js?h=5f2aa777d3e4dade';
 import { views } from './session.js?h=2aaf0cef49ae6621';
 import { $, cream, setText, svg } from './svg.js?h=02bc7a6934c5b6a0';

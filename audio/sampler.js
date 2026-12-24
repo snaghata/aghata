@@ -2,8 +2,8 @@ import { modulate, openRoute, restSource } from './modulation.js?h=c9f54d02b3650
 import { audioRuntime, bendTargets, voicePool } from './context.js?h=c35d209509450bc6';
 import { envelopeAt, envelopeTiming } from './envelope.js?h=148278b7d92317e9';
 import { setLfoWave } from './oscillator.js?h=bb458175414a7742';
-import { sounds } from './patches.js?h=ca9ac83fbfce3c08';
-import { samplerRegion } from './sample-region.js?h=11f30223ea6a0cd7';
+import { sounds } from './patches.js?h=23757306d5797967';
+import { samplerRegion } from './sample-region.js?h=307db04cd5ffecf3';
 import { audioEvents } from '../core/bridge.js?h=680d3db0c957a147';
 import { clamp } from '../core/constants.js?h=cac072f25f71f353';
 

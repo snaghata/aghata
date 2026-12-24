@@ -2,8 +2,8 @@ import { H, W, clamp } from '../core/constants.js?h=cac072f25f71f353';
 import { distanceToSegment, shapeBoundsOverlap } from '../geometry/primitives.js?h=f53e9012af41e496';
 import { playheadLine } from '../geometry/routes.js?h=865b4df3c307c3aa';
 import { collisionOffsets, pointBounds, shapeCentre, shapeSegments, strokeContact, strokeNormal, wrappedDelta } from '../geometry/strokes.js?h=99927a141af06378';
-import { beginPairRecovery, constrain, radius } from './ball-body.js?h=8eaac944f06b1515';
-import { flexWall, wallContactCorrection, wallEffectiveInverse, wallImpulse, wallVelocityAt } from './wall-motion.js?h=9213f5d27207b455';
+import { beginPairRecovery, constrain, radius } from './ball-body.js?h=214752e05a5a4f43';
+import { flexWall, wallContactCorrection, wallEffectiveInverse, wallImpulse, wallVelocityAt } from './wall-motion.js?h=bc7ce3061e34dbd7';
 
 const batBallEnabled=ball=>ball.playMode==='playhead'&&['bat','bat+'].includes(ball.batMode);
 

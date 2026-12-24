@@ -1,7 +1,7 @@
 import { changes, uiActions, uiUpdates } from '../core/bridge.js?h=680d3db0c957a147';
 import { H, W, clone } from '../core/constants.js?h=cac072f25f71f353';
-import { deleteAt, eraseAt, newDraft, pinAt, routeTools, updateDraft } from './drawing.js?h=966f5066cffc56eb';
-import { appendPlayheadPath, closestVisibleRoute, erasePlayheadCircle, movePlayheadRoute, setPathVisibility, startRouteMove } from './route-editor.js?h=7f41e82df45bd1c9';
+import { deleteAt, eraseAt, newDraft, pinAt, routeTools, updateDraft } from './drawing.js?h=336ea14ca48dd38f';
+import { appendPlayheadPath, closestVisibleRoute, erasePlayheadCircle, movePlayheadRoute, setPathVisibility, startRouteMove } from './route-editor.js?h=b1a08ad186bc5bc0';
 import { beginSelectionRotation, closestShape, loadSelectionControls, moveSelection, rotateSelection, selectedShapes, updateMarquee } from './selection.js?h=baa89be1f7dbe59a';
 import { editorState, snapDrawingPoint } from './state.js?h=f5a00ade96c986d5';
 import { selectionRect } from '../geometry/primitives.js?h=f53e9012af41e496';
@@ -11,10 +11,10 @@ import { ballState } from '../model/balls.js?h=7b3601d915f3b083';
 import { brush } from '../model/brush.js?h=0e4901824a4e96dc';
 import { rememberDrawing } from '../model/history.js?h=379fe9bc529e3934';
 import { currentShapes, scene } from '../model/scene.js?h=d219b17088bd9ddc';
-import { moveBallToPoint, radius } from '../physics/ball-body.js?h=8eaac944f06b1515';
-import { dragPlayhead, releasePlayhead } from '../physics/playhead.js?h=6070e5221f26a240';
-import { applyBombOrVacuum } from '../physics/field-forces.js?h=50d208f0b135ffd5';
-import { beginTurtleDrag, dragTurtle, endTurtleDrag, turtleContains } from '../physics/turtle.js?h=11feba72f4d6a3f1';
+import { moveBallToPoint, radius } from '../physics/ball-body.js?h=214752e05a5a4f43';
+import { dragPlayhead, releasePlayhead } from '../physics/playhead.js?h=e710ea3d93ce871e';
+import { applyBombOrVacuum } from '../physics/field-forces.js?h=f3acbe3f3d78f2b3';
+import { beginTurtleDrag, dragTurtle, endTurtleDrag, turtleContains } from '../physics/turtle.js?h=16ffac904b1a8eff';
 
 // pick: tap tolerance in world units for select/delete, chosen by the UI
 // from the input type and on-screen scale (a finger needs a wider target).

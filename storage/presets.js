@@ -1,12 +1,12 @@
-import { silenceBall } from '../audio/engine.js?h=79413ef9eca2c375';
+import { silenceBall } from '../audio/engine.js?h=868f3d85fcc3d67b';
 import { normalizeEnvelope } from '../audio/envelope.js?h=148278b7d92317e9';
-import { makeSamplerSettings, makeSound, readInstrument } from '../audio/patches.js?h=ca9ac83fbfce3c08';
-import { updateSamplerSound } from '../audio/sampler.js?h=53ac6f45b22d77d7';
-import { decodeSampleBytes, normalizeSample, sampleWav } from '../audio/wav.js?h=d71b0d9e1fb84ec1';
+import { makeSamplerSettings, makeSound, readInstrument } from '../audio/patches.js?h=23757306d5797967';
+import { updateSamplerSound } from '../audio/sampler.js?h=76e5ec0dbfd244fb';
+import { decodeSampleBytes, normalizeSample, sampleWav } from '../audio/wav.js?h=9b5c3663a114006f';
 import { audioEvents } from '../core/bridge.js?h=680d3db0c957a147';
 import { clamp, clone } from '../core/constants.js?h=cac072f25f71f353';
 import { ballState } from '../model/balls.js?h=7b3601d915f3b083';
-import { serializeSounds } from './sounds.js?h=30bac71a738b95fb';
+import { serializeSounds } from './sounds.js?h=7044082d7cd54035';
 
 function openSampleStore(){
  return new Promise((resolve,reject)=>{

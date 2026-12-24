@@ -3,8 +3,8 @@ import { wallMotion } from '../geometry/deformation.js?h=587ae78c5fa0de7f';
 import { shapeBoundsOverlap } from '../geometry/primitives.js?h=f53e9012af41e496';
 import { collisionOffsets, pointBounds, shapeCentre, shapeSegments, solidWall, strokeContact, strokeNormal } from '../geometry/strokes.js?h=99927a141af06378';
 import { scene } from '../model/scene.js?h=d219b17088bd9ddc';
-import { projectJoints, sharesJoint, solveJointVelocities } from './joints.js?h=03b80c69bfb1c531';
-import { advanceWalls, flexWall, wallContactCorrection, wallEffectiveInverse, wallImpulse, wallIsMoving, wallMobility, wallReach, wallVelocityAt } from './wall-motion.js?h=9213f5d27207b455';
+import { projectJoints, sharesJoint, solveJointVelocities } from './joints.js?h=b2f60fad66027d63';
+import { advanceWalls, flexWall, wallContactCorrection, wallEffectiveInverse, wallImpulse, wallIsMoving, wallMobility, wallReach, wallVelocityAt } from './wall-motion.js?h=bc7ce3061e34dbd7';
 
 // Only segments inside the other wall's padded bounds can touch it, so the
 // pairwise segment test runs on the overlap region instead of whole walls.

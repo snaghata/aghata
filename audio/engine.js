@@ -1,15 +1,15 @@
 import { openRoute } from './modulation.js?h=c9f54d02b3650903';
 import { audioRuntime, bendTargets, resumeAudio, voicePool } from './context.js?h=c35d209509450bc6';
 import { drumIndex, drumShiftedIndex } from './drum-kit.js?h=60cb442af62a91a3';
-import { triggerDrumVoice } from './drum.js?h=d90ba0be74017da6';
+import { triggerDrumVoice } from './drum.js?h=16181b6b4fc3ef9b';
 import { releaseEnvelope } from './envelope.js?h=148278b7d92317e9';
-import { sounds } from './patches.js?h=ca9ac83fbfce3c08';
-import { cleanupSampleVoice, sampleVoiceParams, triggerSampleVoice, voiceSampleOscillator } from './sampler.js?h=53ac6f45b22d77d7';
-import { triggerSynthVoice } from './synth.js?h=7c3c772fdbe80f81';
-import { delaySend, duckForDrum, masterInput, setDelaySend } from './master-bus.js?h=804c484bccbb18f8';
+import { sounds } from './patches.js?h=23757306d5797967';
+import { cleanupSampleVoice, sampleVoiceParams, triggerSampleVoice, voiceSampleOscillator } from './sampler.js?h=76e5ec0dbfd244fb';
+import { triggerSynthVoice } from './synth.js?h=ace84b8cf02d7e5d';
+import { delaySend, duckForDrum, masterInput, setDelaySend } from './master-bus.js?h=3bd941c43d95aeac';
 import { ballState } from '../model/balls.js?h=7b3601d915f3b083';
 import { quantizeNote } from '../model/music.js?h=9fb74e44ef19b07f';
-import { preferences } from '../model/preferences.js?h=802313feef0a32f7';
+import { preferences } from '../model/preferences.js?h=d40609dfaa13c3c5';
 
 function stopVoice(v,quick=false){
  if(v.finished||(v.stopped&&(!quick||v.quickStop))||!audioRuntime.context)return;

@@ -7,7 +7,7 @@ import { cross2, distanceToSegment } from '../geometry/primitives.js?h=f53e9012a
 import { densePoints, insideShape, pointBounds, rawShapeSegments, shapeCentre, solidWall, translateShape, wrapWall } from '../geometry/strokes.js?h=99927a141af06378';
 import { ballState } from '../model/balls.js?h=7b3601d915f3b083';
 import { scene } from '../model/scene.js?h=d219b17088bd9ddc';
-import { constrain } from './ball-body.js?h=8eaac944f06b1515';
+import { constrain } from './ball-body.js?h=214752e05a5a4f43';
 
 // Free (unpinned) walls are 2D rigid bodies. Mass is the existing mobility
 // (inverse mass = (10-anchor)/10); the inertia per unit mass, the centre of
