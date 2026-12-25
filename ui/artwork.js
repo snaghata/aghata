@@ -1,6 +1,6 @@
 import { AGHATA_SVGS } from '../ui-source.js?h=3e06c8e9cdaf10ac';
 import { bindBallTable } from './ball-table.js?h=4b0db9f3fc077175';
-import { bindDrum } from './drum-panel.js?h=734620fff3a49451';
+import { bindDrum } from './drum-panel.js?h=3402dafdb9c1ba5b';
 import { bindPlayheadButtons } from './playhead-controls.js?h=a7cc93515ed2280c';
 import { bindSampler } from './sampler-panel.js?h=42aa0ecda47d087f';
 import { bindSequencer } from './sequencer.js?h=57a30d4c4f39a8aa';

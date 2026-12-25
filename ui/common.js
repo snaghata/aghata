@@ -1,4 +1,4 @@
-import { beginParameterChange, parameterValue, setParameter, sizesText } from '../editing/parameters.js?h=fa540c6b654215af';
+import { beginParameterChange, parameterValue, setParameter, sizesText } from '../editing/parameters.js?h=8dcab8b6d4245d21';
 import { readInstrument } from '../audio/patches.js?h=3fe9c8a8a1a37b76';
 import { newDrawingProject } from '../storage/projects.js?h=e3a9ded479061ba4';
 import { changes, music, transport, uiActions, uiUpdates } from '../core/bridge.js?h=680d3db0c957a147';
@@ -12,7 +12,7 @@ import { preferences } from '../model/preferences.js?h=0aea4a600ef4ce3c';
 import { scene } from '../model/scene.js?h=f5fa828e4dc1cbea';
 import { toggleTurtle } from '../physics/turtle.js?h=75b3069db189a8f5';
 import { toolbarArtwork } from './layout-map.js?h=5f2aa777d3e4dade';
-import { bindToolCells, refreshToolCells } from './tool-cells.js?h=3cfcf5d1b7146ae1';
+import { bindToolCells, refreshToolCells } from './tool-cells.js?h=e128777ad2178cac';
 import { barFraction, createBar, setBar } from './bar-slider.js?h=63bd85aa75daffda';
 import { bindMasterPanel, refreshMasterPanel } from './master-panel.js?h=3b8b22c4e2ce5b46';
 import { awaken, doubling, dragHit, makeHit, range } from './controls.js?h=814169bd6dd020c0';

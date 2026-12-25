@@ -4,7 +4,7 @@ import { selectedShapes } from '../editing/selection.js?h=218b92acbf94af28';
 import { BRUSH_LABELS, POLYGON_CYCLE, SHAPE_CYCLE, brush, brushOf } from '../model/brush.js?h=2a9c62c15b909230';
 import { brushLayers } from '../render/brushes.js?h=8d177d8be4b6292d';
 import { makeHit } from './controls.js?h=814169bd6dd020c0';
-import { chooseTextTool, textOnTop } from './text-tool.js?h=09cec284b6091b23';
+import { chooseTextTool, textOnTop } from './text-tool.js?h=34c5e6e34324c69b';
 import { cream, svg } from './svg.js?h=02bc7a6934c5b6a0';
 
 // The drawing-tool cells of the left toolbar (layout coordinates of the

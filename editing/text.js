@@ -4,7 +4,7 @@ import { makeShape } from '../model/brush.js?h=2a9c62c15b909230';
 // TEXT: letters as ordinary filled elements. The outlines come from
 // assets/fonts (work/build-fonts.swift): one ring of points per letter, in
 // 1/1000 of the font's em, y down from the baseline.
-const FONTS=['jakarta','playfair','chomsky','pixeloid','haas','fulbo','kaiku','topaz'];
+const FONTS=['jakarta','playfair','chomsky','pixeloid','haas','fulbo','topaz'];
 const fonts=new Map();let loading=null;
 
 function loadFonts(){
