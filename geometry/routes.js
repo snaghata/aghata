@@ -1,5 +1,5 @@
 import { H, W, clamp } from '../core/constants.js?h=cac072f25f71f353';
-import { wrapCoordinate } from './primitives.js?h=f53e9012af41e496';
+import { wrapCoordinate } from './primitives.js?h=d83686ab54ef48a9';
 
 // Playhead routes belong to the instrument, independently of drawing banks.
 function routePoints(route){return Array.isArray(route)?route:route.points;}

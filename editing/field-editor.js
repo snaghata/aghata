@@ -1,20 +1,20 @@
 import { changes, uiActions, uiUpdates } from '../core/bridge.js?h=680d3db0c957a147';
 import { H, W, clone } from '../core/constants.js?h=cac072f25f71f353';
-import { deleteAt, eraseAt, newDraft, pinAt, routeTools, updateDraft } from './drawing.js?h=5f5551d322ebfb2c';
-import { appendPlayheadPath, closestVisibleRoute, erasePlayheadCircle, movePlayheadRoute, setPathVisibility, startRouteMove } from './route-editor.js?h=0f0f7f17fa9adebc';
-import { beginSelectionRotation, closestShape, loadSelectionControls, moveSelection, rotateSelection, selectedShapes, updateMarquee } from './selection.js?h=baa89be1f7dbe59a';
+import { deleteAt, eraseAt, newDraft, pinAt, routeTools, updateDraft } from './drawing.js?h=d4f18a910281eeeb';
+import { appendPlayheadPath, closestVisibleRoute, erasePlayheadCircle, movePlayheadRoute, setPathVisibility, startRouteMove } from './route-editor.js?h=d02a518779c91e83';
+import { beginSelectionRotation, closestShape, loadSelectionControls, moveSelection, rotateSelection, selectedShapes, updateMarquee } from './selection.js?h=b8d09e1f946dae62';
 import { editorState, snapDrawingPoint } from './state.js?h=f5a00ade96c986d5';
-import { selectionRect } from '../geometry/primitives.js?h=f53e9012af41e496';
-import { insideShape, pointBounds, wrappedDelta } from '../geometry/strokes.js?h=99927a141af06378';
+import { selectionRect } from '../geometry/primitives.js?h=d83686ab54ef48a9';
+import { insideShape, pointBounds, wrappedDelta } from '../geometry/strokes.js?h=a18e3dee765ce0a6';
 import { jointConnected } from '../geometry/joint-frames.js?h=7c11887084f1ccac';
 import { ballState } from '../model/balls.js?h=7b3601d915f3b083';
 import { brush } from '../model/brush.js?h=0e4901824a4e96dc';
 import { rememberDrawing } from '../model/history.js?h=379fe9bc529e3934';
 import { currentShapes, scene } from '../model/scene.js?h=d219b17088bd9ddc';
-import { moveBallToPoint, radius } from '../physics/ball-body.js?h=214752e05a5a4f43';
-import { dragPlayhead, releasePlayhead } from '../physics/playhead.js?h=8da2ef9a7837b9d1';
-import { applyBombOrVacuum } from '../physics/field-forces.js?h=f3acbe3f3d78f2b3';
-import { beginTurtleDrag, dragTurtle, endTurtleDrag, turtleContains } from '../physics/turtle.js?h=476e5f3fa1a7e782';
+import { moveBallToPoint, radius } from '../physics/ball-body.js?h=5e594af2a9c963f7';
+import { dragPlayhead, releasePlayhead } from '../physics/playhead.js?h=87cf66e9491ee83c';
+import { applyBombOrVacuum } from '../physics/field-forces.js?h=c40d06002732f98d';
+import { beginTurtleDrag, dragTurtle, endTurtleDrag, turtleContains } from '../physics/turtle.js?h=b5b6aaf0a28b84fe';
 
 // pick: tap tolerance in world units for select/delete, chosen by the UI
 // from the input type and on-screen scale (a finger needs a wider target).

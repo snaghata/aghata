@@ -1,8 +1,8 @@
 import { changes, uiActions, uiUpdates } from '../core/bridge.js?h=680d3db0c957a147';
 import { ballState } from '../model/balls.js?h=7b3601d915f3b083';
 import { brush } from '../model/brush.js?h=0e4901824a4e96dc';
-import { clearPlayheadPaths, setPathVisibility } from '../editing/route-editor.js?h=0f0f7f17fa9adebc';
-import { setPlayheadSync } from './ball-table.js?h=a0e32e3bb744de78';
+import { clearPlayheadPaths, setPathVisibility } from '../editing/route-editor.js?h=d02a518779c91e83';
+import { setPlayheadSync } from './ball-table.js?h=088bac3cbd68068c';
 import { makeHit } from './controls.js?h=4875b6e09e90a9bc';
 import { box, svg } from './svg.js?h=02bc7a6934c5b6a0';
 

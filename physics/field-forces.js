@@ -1,12 +1,12 @@
 import { changes } from '../core/bridge.js?h=680d3db0c957a147';
 import { H, W, clamp } from '../core/constants.js?h=cac072f25f71f353';
 import { shapePoints } from '../geometry/deformation.js?h=587ae78c5fa0de7f';
-import { densePoints, shapeCentre } from '../geometry/strokes.js?h=99927a141af06378';
+import { densePoints, shapeCentre } from '../geometry/strokes.js?h=a18e3dee765ce0a6';
 import { ballState } from '../model/balls.js?h=7b3601d915f3b083';
 import { brush } from '../model/brush.js?h=0e4901824a4e96dc';
 import { currentShapes } from '../model/scene.js?h=d219b17088bd9ddc';
-import { constrain } from './ball-body.js?h=214752e05a5a4f43';
-import { wallImpulse } from './wall-motion.js?h=bc7ce3061e34dbd7';
+import { constrain } from './ball-body.js?h=5e594af2a9c963f7';
+import { wallImpulse } from './wall-motion.js?h=131ba21c6298e19c';
 
 function applyBombOrVacuum(point,vacuum){
   const amount=brush.strength*.065*(W/8),sign=vacuum?-1:1;if(!amount)return;

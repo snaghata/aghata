@@ -1,15 +1,15 @@
 import { normalizeDrumKit } from '../audio/drum-kit.js?h=f53f73627fecb76b';
-import { silenceBall } from '../audio/engine.js?h=d755aa4c3ed2c652';
+import { silenceBall } from '../audio/engine.js?h=d3fe72546b87d01a';
 import { normalizeEnvelope } from '../audio/envelope.js?h=7a615115ef94fbcc';
 import { factorySampler, makeSound, sounds } from '../audio/patches.js?h=3fe9c8a8a1a37b76';
-import { updateSamplerSound } from '../audio/sampler.js?h=fa78205b5d63d4c7';
+import { updateSamplerSound } from '../audio/sampler.js?h=606b3dcdfc9bfca5';
 import { changes, music } from '../core/bridge.js?h=680d3db0c957a147';
 import { ballAppearance, setBallAppearance } from '../model/ball-appearance.js?h=98de42793a6dc02a';
 import { ballState } from '../model/balls.js?h=7b3601d915f3b083';
 import { normalizeLoopSettings } from '../model/timing.js?h=9eebb925a2d246d4';
-import { clearPairContacts, constrain } from '../physics/ball-body.js?h=214752e05a5a4f43';
-import { resetPlayhead, setBallPlayMode } from '../physics/playhead.js?h=8da2ef9a7837b9d1';
-import { releasePlayheadContacts } from '../physics/playhead-notes.js?h=d5e5fbdc968acb5d';
+import { clearPairContacts, constrain } from '../physics/ball-body.js?h=5e594af2a9c963f7';
+import { resetPlayhead, setBallPlayMode } from '../physics/playhead.js?h=87cf66e9491ee83c';
+import { releasePlayheadContacts } from '../physics/playhead-notes.js?h=ba07ca7ac98154f4';
 
 // The user's own defaults (Aghata menu, DEFAULTS): settings only, never audio
 // or anything that belongs to one sample or drawing. Used when the app starts

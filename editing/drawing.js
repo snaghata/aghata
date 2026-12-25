@@ -1,18 +1,18 @@
 import { changes, uiUpdates } from '../core/bridge.js?h=680d3db0c957a147';
 import { H, W } from '../core/constants.js?h=cac072f25f71f353';
-import { closestShape, selectedShapes } from './selection.js?h=baa89be1f7dbe59a';
+import { closestShape, selectedShapes } from './selection.js?h=b8d09e1f946dae62';
 import { editorState, snapDrawingPoint } from './state.js?h=f5a00ade96c986d5';
-import { clipWallByBite, eraseFilled } from '../geometry/cutting.js?h=8a6f4f4b6be42860';
-import { distanceToSegment } from '../geometry/primitives.js?h=f53e9012af41e496';
-import { insideShape, shapeContact, shapeHasFill, solidWall, wrappedDelta } from '../geometry/strokes.js?h=99927a141af06378';
+import { clipWallByBite, eraseFilled } from '../geometry/cutting.js?h=6c4398ab5e312302';
+import { distanceToSegment } from '../geometry/primitives.js?h=d83686ab54ef48a9';
+import { insideShape, shapeContact, shapeHasFill, solidWall, wrappedDelta } from '../geometry/strokes.js?h=a18e3dee765ce0a6';
 import { ballState } from '../model/balls.js?h=7b3601d915f3b083';
 import { BRUSH_LABELS, brush, brushOf, makeShape, newBrushSeed, nextBrush } from '../model/brush.js?h=0e4901824a4e96dc';
 import { rememberDrawing } from '../model/history.js?h=379fe9bc529e3934';
 import { currentShapes, scene } from '../model/scene.js?h=d219b17088bd9ddc';
 import { preferences } from '../model/preferences.js?h=49163d8c1f01b730';
-import { radius } from '../physics/ball-body.js?h=214752e05a5a4f43';
-import { createJoint, jointNear, removeJoint } from '../physics/joints.js?h=b2f60fad66027d63';
-import { pinDrawnShape, unpinDrawnShape } from '../physics/wall-motion.js?h=bc7ce3061e34dbd7';
+import { radius } from '../physics/ball-body.js?h=5e594af2a9c963f7';
+import { createJoint, jointNear, removeJoint } from '../physics/joints.js?h=4b289475a6e311f2';
+import { pinDrawnShape, unpinDrawnShape } from '../physics/wall-motion.js?h=131ba21c6298e19c';
 
 function randomBetween(min,max){return min+Math.random()*(max-min);}
 

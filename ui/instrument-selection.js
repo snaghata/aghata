@@ -1,5 +1,5 @@
 import { changes, uiActions, uiUpdates } from '../core/bridge.js?h=680d3db0c957a147';
-import { routeTools } from '../editing/drawing.js?h=5f5551d322ebfb2c';
+import { routeTools } from '../editing/drawing.js?h=d4f18a910281eeeb';
 import { ballState } from '../model/balls.js?h=7b3601d915f3b083';
 import { brush } from '../model/brush.js?h=0e4901824a4e96dc';
 import { viewState } from './session.js?h=2aaf0cef49ae6621';

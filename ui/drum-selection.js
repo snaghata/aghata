@@ -1,6 +1,6 @@
 import { drumIndex, drumNote } from '../audio/drum-kit.js?h=f53f73627fecb76b';
 import { uiUpdates } from '../core/bridge.js?h=680d3db0c957a147';
-import { chooseNote } from '../editing/drawing.js?h=5f5551d322ebfb2c';
+import { chooseNote } from '../editing/drawing.js?h=d4f18a910281eeeb';
 import { brush } from '../model/brush.js?h=0e4901824a4e96dc';
 
 // Editor-local octave selection. Field-triggered notes never change it.

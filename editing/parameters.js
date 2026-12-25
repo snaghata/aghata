@@ -1,8 +1,8 @@
 import { changes, uiUpdates } from '../core/bridge.js?h=680d3db0c957a147';
-import { solidWall } from '../geometry/strokes.js?h=99927a141af06378';
+import { solidWall } from '../geometry/strokes.js?h=a18e3dee765ce0a6';
 import { STROKE_UNIT, brush } from '../model/brush.js?h=0e4901824a4e96dc';
 import { rememberDrawing } from '../model/history.js?h=379fe9bc529e3934';
-import { selectedShapes } from './selection.js?h=baa89be1f7dbe59a';
+import { selectedShapes } from './selection.js?h=b8d09e1f946dae62';
 
 // LINE, MAGNET, ANCHOR and BOUNCY have two separate homes: the drawing tool's
 // value (`brush`), which new elements get, and each element's own value. With

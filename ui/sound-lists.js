@@ -1,7 +1,7 @@
 import { uiUpdates } from '../core/bridge.js?h=680d3db0c957a147';
 import { playPreview, stopPreview } from '../audio/preview.js?h=a56d4d65a8612364';
 import { preferences } from '../model/preferences.js?h=49163d8c1f01b730';
-import { safeName } from '../storage/sound-transfer.js?h=2abb0db22b5edca8';
+import { safeName } from '../storage/sound-transfer.js?h=07006f4ebd17bf4c';
 import { saveTheme } from '../storage/preferences.js?h=6633078c8217949c';
 
 // Two scrolling boxes used by every sound menu: KAARNAS SOUNDS (made and

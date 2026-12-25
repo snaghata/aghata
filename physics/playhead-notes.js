@@ -1,8 +1,8 @@
 import { music } from '../core/bridge.js?h=680d3db0c957a147';
 import { clamp } from '../core/constants.js?h=cac072f25f71f353';
-import { segmentPairDistance } from '../geometry/primitives.js?h=f53e9012af41e496';
-import { playheadLine } from '../geometry/routes.js?h=865b4df3c307c3aa';
-import { insideShape, pointBounds, shapeSegments, wrapOffsets } from '../geometry/strokes.js?h=99927a141af06378';
+import { segmentPairDistance } from '../geometry/primitives.js?h=d83686ab54ef48a9';
+import { playheadLine } from '../geometry/routes.js?h=acde7b73df32be02';
+import { insideShape, pointBounds, shapeSegments, wrapOffsets } from '../geometry/strokes.js?h=a18e3dee765ce0a6';
 import { flashBall } from '../model/collision-flash.js?h=1b192190b9e313bc';
 import { ballState } from '../model/balls.js?h=7b3601d915f3b083';
 import { wallVelocity } from '../model/music.js?h=9fb74e44ef19b07f';

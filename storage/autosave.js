@@ -1,8 +1,8 @@
 import { sounds } from '../audio/patches.js?h=3fe9c8a8a1a37b76';
 import { audioEvents } from '../core/bridge.js?h=680d3db0c957a147';
 import { editorState } from '../editing/state.js?h=f5a00ade96c986d5';
-import { drawingsAfterVisit } from '../physics/turtle.js?h=476e5f3fa1a7e782';
-import { projectData, restoreProject } from './projects.js?h=97feca9b42459a2d';
+import { drawingsAfterVisit } from '../physics/turtle.js?h=b5b6aaf0a28b84fe';
+import { projectData, restoreProject } from './projects.js?h=6853310c14350fd1';
 
 // The open project survives a reload: iPadOS may drop a web app from memory
 // at any time. The drawing and settings are one JSON text; each sample is

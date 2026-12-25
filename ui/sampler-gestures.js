@@ -1,6 +1,6 @@
 import { readInstrument } from '../audio/patches.js?h=3fe9c8a8a1a37b76';
 import { sampleMinimumWidth, samplerRegion } from '../audio/sample-region.js?h=e1e26a0cb5fa6125';
-import { editSampleSelection } from '../audio/parameters.js?h=cae7b42db1c1fe7a';
+import { editSampleSelection } from '../audio/parameters.js?h=515d7e73f92390ca';
 import { uiUpdates } from '../core/bridge.js?h=680d3db0c957a147';
 import { clamp } from '../core/constants.js?h=cac072f25f71f353';
 import { ballState } from '../model/balls.js?h=7b3601d915f3b083';

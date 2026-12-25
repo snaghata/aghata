@@ -6,6 +6,9 @@ const MAX_SHARED_SAMPLES=8;
 
 const clampSample=(value,min,max)=>Math.max(min,Math.min(max,value));
 
+// Safari never frees a finished processor, so audio/sampler.js reuses each one
+// for note after note: 'play' starts the next note and 'release' ends one. Every
+// message carries the note's token, so a late message never touches the next note.
 // One voice reads a sample at its own pitch. The region and loop can be
 // modulated on every audio render block, without restarting the voice.
 class AghataSamplePlayer extends AudioWorkletProcessor {
@@ -23,19 +26,24 @@ class AghataSamplePlayer extends AudioWorkletProcessor {
  }
  constructor(options){
   super();
-  const data=options.processorOptions;
-  this.sampleId=data.id;this.sourceRate=data.rate;
-  this.channels=null;this.frames=0;this.closed=false;
-  this.head=null;this.transition=null;this.window=null;this.stopFrame=Infinity;this.blocks=0;
   this.port.onmessage=e=>{
+   if(e.data.play){this.play(e.data.play);return;}
+   if(e.data.token!==this.token)return;
    if(e.data.stop!==undefined)this.stopFrame=Math.min(this.stopFrame,e.data.stop*sampleRate);
-   if(e.data.dispose){this.releaseSample();this.closed=true;}
+   if(e.data.release){this.releaseSample();this.closed=true;}
    if(e.data.channels&&!this.closed&&!this.channels)this.attachSample(e.data.channels);
   };
+  this.play(options.processorOptions);
+ }
+ play(data){
+  this.token=data.token;this.sampleId=data.id;this.sourceRate=data.rate;
+  this.channels=null;this.frames=0;this.closed=false;
+  this.head=null;this.transition=null;this.window=null;this.stopFrame=Infinity;this.blocks=0;
   for(const id of data.drop||[])sharedSamples.delete(id);
   this.attachSample(data.channels);
-  if(!this.channels)this.port.postMessage({needSample:true});
+  if(!this.channels)this.send({needSample:true});
  }
+ send(message){message.token=this.token;this.port.postMessage(message);}
  attachSample(channels){
   let entry=sharedSamples.get(this.sampleId);
   if(!entry&&channels){
@@ -47,7 +55,7 @@ class AghataSamplePlayer extends AudioWorkletProcessor {
   }
   if(!entry)return;
   this.channels=entry.channels;this.frames=this.channels[0].length;
-  if(this.sampleId!==undefined)this.port.postMessage({sampleReady:true});
+  if(this.sampleId!==undefined)this.send({sampleReady:true});
  }
  releaseSample(){
   this.channels=null;
@@ -57,7 +65,7 @@ class AghataSamplePlayer extends AudioWorkletProcessor {
   const a=values[clampSample(index,0,values.length-1)],b=values[clampSample(index+1,0,values.length-1)];
   return a+(b-a)*fraction;
  }
- end(){this.releaseSample();this.closed=true;this.port.postMessage({ended:true});return false;}
+ end(){this.releaseSample();this.closed=true;this.send({ended:true});return true;}
  region(params,blockLength){
   const value=name=>params[name][0],frames=this.frames;
   const width=clampSample(value('width'),Math.min(1,2/frames),1);
@@ -130,7 +138,7 @@ class AghataSamplePlayer extends AudioWorkletProcessor {
   return sample;
  }
  process(inputs,outputs,params){
-  if(this.closed)return false;
+  if(this.closed)return true;
   if(currentFrame>=this.stopFrame)return this.end();
   if(!this.channels)return true;
   const out=outputs[0];if(!out?.length)return true;
@@ -161,7 +169,7 @@ class AghataSamplePlayer extends AudioWorkletProcessor {
   }
   if(++this.blocks%12===0){
    const head=this.transition?.next||this.head;
-   this.port.postMessage({position:clampSample(head.position/this.frames,0,1)});
+   this.send({position:clampSample(head.position/this.frames,0,1)});
   }
   return true;
  }

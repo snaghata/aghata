@@ -1,22 +1,22 @@
 import { setRouskChoice, updateTurtleVolume } from '../audio/turtle-sounds.js?h=76c16fe0d3891d7e';
 import { changes, uiUpdates } from '../core/bridge.js?h=680d3db0c957a147';
 import { clamp } from '../core/constants.js?h=cac072f25f71f353';
-import { changeBall } from '../model/ball-controls.js?h=93215208da7da2a5';
+import { changeBall } from '../model/ball-controls.js?h=e5c38e64b59e0305';
 import { BALL_APPEARANCES, ballAppearance, appearanceLabel, setBallAppearance } from '../model/ball-appearance.js?h=98de42793a6dc02a';
 import { ballState, defaultProp } from '../model/balls.js?h=7b3601d915f3b083';
 import { normalizeScale } from '../model/music.js?h=9fb74e44ef19b07f';
-import { randomScale } from '../editing/drawing.js?h=5f5551d322ebfb2c';
+import { randomScale } from '../editing/drawing.js?h=d4f18a910281eeeb';
 import { DEFAULT_SETTINGS, DEFAULT_TURTLE_VOLUMES, preferences } from '../model/preferences.js?h=49163d8c1f01b730';
 import { scene } from '../model/scene.js?h=d219b17088bd9ddc';
-import { saveDefaults } from '../storage/defaults.js?h=af0f743030d3da9b';
+import { saveDefaults } from '../storage/defaults.js?h=b3788fb84aa08ff9';
 import { saveTheme, saveTurtleSettings } from '../storage/preferences.js?h=6633078c8217949c';
 import { bindRangeReset, decodeValue, encodeValue, range } from './controls.js?h=4875b6e09e90a9bc';
 import { views } from './session.js?h=2aaf0cef49ae6621';
 import { $, box, svg } from './svg.js?h=02bc7a6934c5b6a0';
-import { bindGyroSettings } from './tilt.js?h=a9c0d7ce1d9a6850';
+import { bindGyroSettings } from './tilt.js?h=03122e935ad9aa43';
 import { audioRuntime } from '../audio/context.js?h=c35d209509450bc6';
 import { exportSounds, importSounds } from '../storage/sound-backup.js?h=69de8d910f222780';
-import { projectData, restoreProject } from '../storage/projects.js?h=97feca9b42459a2d';
+import { projectData, restoreProject } from '../storage/projects.js?h=6853310c14350fd1';
 import { applyMaster } from '../audio/master-bus.js?h=27b1628a264e3329';
 
 const scaleKeys=new Map(),scaleGreen='#69bc45',scaleBlackKeys=new Set([1,3,6,8,10]);

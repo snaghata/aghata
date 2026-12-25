@@ -40,12 +40,55 @@ function dropIdleSamples(){
  }
  return drop;
 }
+// Finished players wait here for the next note, by channel count. Safari keeps
+// every AudioWorkletNode ever made: 1600 notes left 650 MB behind and doubled
+// the audio work, so a node is made only when no free one is left. A free
+// player is disconnected and the browser does not run it.
+const freePlayers=new Map();
+let nextToken=0;
+function takePlayer(context,channelCount,data,values){
+ const token=data.token=++nextToken;let player=freePlayers.get(channelCount)?.pop();
+ if(player){
+  for(const name in values)setNow(player.parameters.get(name),values[name]);
+  player.port.postMessage({play:data});
+ }else{
+  player=new AudioWorkletNode(context,'aghata-sample-player',{numberOfInputs:0,numberOfOutputs:1,outputChannelCount:[channelCount],processorOptions:data,parameterData:values});
+  player.playerChannels=channelCount;
+ }
+ player.token=token;return player;
+}
+function freePlayer(player){
+ const token=player.token;player.token=0;player.port.onmessage=null;player.onprocessorerror=null;
+ try{player.port.postMessage({release:true,token});}catch{return;}
+ if(player.failed)return;
+ const free=freePlayers.get(player.playerChannels);if(free)free.push(player);else freePlayers.set(player.playerChannels,[player]);
+}
+// The meters of retriggered LFOs are reused for the same reason: each one that
+// was made left 260 KB behind and kept using the processor when nothing played.
+// A meter stays connected to the silent sink; only its oscillator changes.
+const freeMeters=[[],[],[]];
+// Safari does not free the filter of a sampler voice either (it does free the
+// synth's). A finished filter first rests wide open in the silent sink, which
+// empties it, so nothing of the old note is heard in the next one.
+const restingFilters=[],FILTER_REST=.03;
+function takeFilter(context,frequency,resonance){
+ let filter;
+ if(restingFilters.length&&context.currentTime-restingFilters[0].since>=FILTER_REST){filter=restingFilters.shift().filter;filter.disconnect();}
+ else{filter=context.createBiquadFilter();filter.type='lowpass';}
+ setNow(filter.frequency,frequency);setNow(filter.Q,resonance);return filter;
+}
+function restFilter(filter){
+ filter.disconnect();setNow(filter.frequency,12000);setNow(filter.Q,.5);filter.connect(samplerLfos[0].mute);
+ restingFilters.push({filter,since:audioRuntime.context.currentTime});
+}
+function setNow(param,value){param.cancelScheduledValues(0);param.value=value;}
 function sampleChannels(buffer){return Array.from({length:buffer.numberOfChannels},(_,ch)=>buffer.getChannelData(ch));}
 
 
 function prepareSamplerAudio(context){
+ freePlayers.clear();for(const meters of freeMeters)meters.length=0;restingFilters.length=0;
  if(context.audioWorklet&&typeof AudioWorkletNode!=='undefined'){
-  sampleWorkletPromise=context.audioWorklet.addModule('sample-processor.js?h=a31f76f5a48dcec7').then(()=>{sampleWorkletReady=true;}).catch(()=>{});
+  sampleWorkletPromise=context.audioWorklet.addModule('sample-processor.js?h=50b840b40ef3c648').then(()=>{sampleWorkletReady=true;}).catch(()=>{});
  }
  for(let i=0;i<3;i++){
   const oscillator=context.createOscillator(),meter=context.createAnalyser(),mute=context.createGain();
@@ -70,10 +113,10 @@ function voiceSampleOscillator(ball,voice){return voice.sampleLfo?.oscillator||s
 
 function startRetriggerLfo(ball,voice,now){
  const s=sounds[ball].sampler;if(!s.lfoReset)return;
- const oscillator=audioRuntime.context.createOscillator(),meter=audioRuntime.context.createAnalyser();
- oscillator.frequency.value=s.lfoRate;setLfoWave(oscillator,s.lfoWave);meter.fftSize=32;
- oscillator.connect(meter).connect(samplerLfos[ball].mute);
- oscillator.start(now);voice.sources.push(oscillator);voice.nodes.push(oscillator,meter);
+ const oscillator=audioRuntime.context.createOscillator();let meter=freeMeters[ball].pop();
+ if(!meter){meter=audioRuntime.context.createAnalyser();meter.fftSize=32;meter.connect(samplerLfos[ball].mute);}
+ oscillator.frequency.value=s.lfoRate;setLfoWave(oscillator,s.lfoWave);oscillator.connect(meter);
+ oscillator.start(now);voice.sources.push(oscillator);voice.nodes.push(oscillator);
  voice.sampleLfo={oscillator,meter,readings:new Float32Array(meter.fftSize),started:now};
 }
 
@@ -86,13 +129,12 @@ function connectSampleLfo(ball,voice,context,target,gain){
 function cleanupSampleVoice(ball,voice){
  const oscillator=voiceSampleOscillator(ball,voice);
  for(const link of voice.lfoLinks||[]){try{oscillator?.disconnect(link);}catch{}}
+ if(voice.sampleLfo){try{voice.sampleLfo.oscillator.disconnect(voice.sampleLfo.meter);}catch{}freeMeters[ball].push(voice.sampleLfo.meter);}
  samplePositions[ball].delete(voice);
  const player=voice.sampleProcessor;
- if(player){
-  player.port.onmessage=null;player.onprocessorerror=null;
-  try{player.port.postMessage({dispose:true});player.port.close();}catch{}
-  releaseSampleLease(voice);
- }
+ if(player)player.disconnect();else voice.sampleNative?.disconnect();
+ if(voice.sampleFilter)restFilter(voice.sampleFilter);
+ if(player){freePlayer(player);releaseSampleLease(voice);}
 }
 
 function sampleVoiceParams(ball,voice,pitchOnly=false){
@@ -143,8 +185,8 @@ function reversedSample(buffer){
 function triggerSampleVoice(ball,voice,velocity,length,held){
  const s=sounds[ball].sampler,buffer=sounds[ball].sample,now=audioRuntime.context.currentTime,gate=Math.max(.01,length/1000);
  startRetriggerLfo(ball,voice,now);
- const filter=audioRuntime.context.createBiquadFilter();filter.type='lowpass';filter.frequency.value=s.cutoff;filter.Q.value=s.resonance;
- filter.connect(voice.output);voice.nodes.push(filter);voice.sampleFilter=filter;
+ const filter=takeFilter(audioRuntime.context,s.cutoff,s.resonance);
+ filter.connect(voice.output);voice.sampleFilter=filter;
  let pitchParam;
  if(sampleWorkletReady){
   const lease=leaseSample(buffer);voice.sampleLease=lease;voice.sampleBuffer=buffer;
@@ -152,24 +194,23 @@ function triggerSampleVoice(ball,voice,velocity,length,held){
   if(!lease.ready)data.channels=sampleChannels(buffer);
   let player;
   try{
-   player=new AudioWorkletNode(audioRuntime.context,'aghata-sample-player',{
-    numberOfInputs:0,numberOfOutputs:1,outputChannelCount:[buffer.numberOfChannels],processorOptions:data,
-    parameterData:{start:s.start,width:s.end-s.start,length:s.length,moveDepth:s.lfoMove,lengthDepth:s.lfoLength,pitch:(voice.note-60+s.tuning+bendTargets[ball])*100,reverse:s.reverse?1:0}
-   });
+   player=takePlayer(audioRuntime.context,buffer.numberOfChannels,data,
+    {start:s.start,width:s.end-s.start,length:s.length,moveDepth:s.lfoMove,lengthDepth:s.lfoLength,pitch:(voice.note-60+s.tuning+bendTargets[ball])*100,reverse:s.reverse?1:0});
   }catch(error){releaseSampleLease(voice);sampleWorkletReady=false;audioEvents.status?.('sampler: native playback');console.warn('Sampler using native playback',error);}
   if(player){
    voice.sampleProcessor=player;voice.nodes.push(player);player.connect(filter);
    voiceSampleOscillator(ball,voice)?.connect(player.parameters.get('lfo'));
    voice.directLfoTarget=player.parameters.get('lfo');pitchParam=player.parameters.get('pitch');
+   const token=player.token;
    player.port.onmessage=e=>{
-    if(voice.finished)return;
+    if(voice.finished||e.data.token!==token)return;
     if(e.data.ended){voice.onFinished();return;}
     if(e.data.sampleReady)lease.ready=true;
-    if(e.data.needSample){lease.ready=false;player.port.postMessage({channels:sampleChannels(buffer)});}
+    if(e.data.needSample){lease.ready=false;player.port.postMessage({channels:sampleChannels(buffer),token});}
     if(e.data.position!==undefined)samplePositions[ball].set(voice,e.data.position);
    };
-   player.onprocessorerror=()=>{sampleWorkletReady=false;voice.onFinished();audioEvents.status?.('sampler processor failed: native playback');};
-   voice.stopSample=at=>{try{player.port.postMessage({stop:at});}catch{}};
+   player.onprocessorerror=()=>{player.failed=true;sampleWorkletReady=false;voice.onFinished();audioEvents.status?.('sampler processor failed: native playback');};
+   voice.stopSample=at=>{try{player.port.postMessage({stop:at,token});}catch{}};
   }
  }
  if(!voice.sampleProcessor){

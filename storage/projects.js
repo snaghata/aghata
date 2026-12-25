@@ -1,9 +1,9 @@
 import { changes, music, sceneEvents } from '../core/bridge.js?h=680d3db0c957a147';
 import { historyUndo, historyRedo } from '../model/history.js?h=379fe9bc529e3934';
-import { cancelTurtleVisit } from '../physics/turtle.js?h=476e5f3fa1a7e782';
+import { cancelTurtleVisit } from '../physics/turtle.js?h=b5b6aaf0a28b84fe';
 import { clamp } from '../core/constants.js?h=cac072f25f71f353';
 import { editorState } from '../editing/state.js?h=f5a00ade96c986d5';
-import { normalizePlayheadPaths } from '../geometry/routes.js?h=865b4df3c307c3aa';
+import { normalizePlayheadPaths } from '../geometry/routes.js?h=acde7b73df32be02';
 import { ballState, defaultProp } from '../model/balls.js?h=7b3601d915f3b083';
 import { ballAppearance, restoreBallAppearances } from '../model/ball-appearance.js?h=98de42793a6dc02a';
 import { brush } from '../model/brush.js?h=0e4901824a4e96dc';
@@ -11,16 +11,16 @@ import { normalizeScale } from '../model/music.js?h=9fb74e44ef19b07f';
 import { projectEffects, restoreEffects } from '../model/preferences.js?h=49163d8c1f01b730';
 import { audioRuntime } from '../audio/context.js?h=c35d209509450bc6';
 import { applyDelay, applyMaster } from '../audio/master-bus.js?h=27b1628a264e3329';
-import { applyDefaults } from './defaults.js?h=af0f743030d3da9b';
+import { applyDefaults } from './defaults.js?h=b3788fb84aa08ff9';
 import { saveTheme } from './preferences.js?h=6633078c8217949c';
 import { scene } from '../model/scene.js?h=d219b17088bd9ddc';
 import { sequenceState } from '../model/sequencer.js?h=ea171e9d3f20b8a5';
 import { normalizeLoopSettings } from '../model/timing.js?h=9eebb925a2d246d4';
-import { normalizeJoints } from '../physics/joints.js?h=b2f60fad66027d63';
-import { constrain } from '../physics/ball-body.js?h=214752e05a5a4f43';
-import { resetPlayhead } from '../physics/playhead.js?h=8da2ef9a7837b9d1';
-import { releaseAllPlayheads, releasePlayheadContacts } from '../physics/playhead-notes.js?h=d5e5fbdc968acb5d';
-import { applyRestoredSounds, prepareSounds, serializeSounds } from './sounds.js?h=c33bddb22cf4959f';
+import { normalizeJoints } from '../physics/joints.js?h=4b289475a6e311f2';
+import { constrain } from '../physics/ball-body.js?h=5e594af2a9c963f7';
+import { resetPlayhead } from '../physics/playhead.js?h=87cf66e9491ee83c';
+import { releaseAllPlayheads, releasePlayheadContacts } from '../physics/playhead-notes.js?h=ba07ca7ac98154f4';
+import { applyRestoredSounds, prepareSounds, serializeSounds } from './sounds.js?h=af9ae7a8b26a3a16';
 
 // Name of the open project: recordings remember it for the sample library.
 const projectInfo={name:defaultProjectName()};

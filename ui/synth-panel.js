@@ -1,9 +1,9 @@
 import { N_WAVE } from '../audio/oscillator.js?h=bb458175414a7742';
 import { initializeArtworkDefaults, makeSound, readInstrument } from '../audio/patches.js?h=3fe9c8a8a1a37b76';
-import { editEnvelopePoint, setSynthParameter, setSynthWaveform } from '../audio/parameters.js?h=cae7b42db1c1fe7a';
+import { editEnvelopePoint, setSynthParameter, setSynthWaveform } from '../audio/parameters.js?h=515d7e73f92390ca';
 import { uiActions, uiUpdates } from '../core/bridge.js?h=680d3db0c957a147';
 import { clamp } from '../core/constants.js?h=cac072f25f71f353';
-import { changeBall } from '../model/ball-controls.js?h=93215208da7da2a5';
+import { changeBall } from '../model/ball-controls.js?h=e5c38e64b59e0305';
 import { ballState, defaultProp } from '../model/balls.js?h=7b3601d915f3b083';
 import { awaken, dragHit, drawingInputAllowed, encodeValue, makeHit, range } from './controls.js?h=4875b6e09e90a9bc';
 import { xy } from './coordinates.js?h=5eb520c557ca7699';

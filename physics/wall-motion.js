@@ -3,11 +3,11 @@ import { H, W, clamp } from '../core/constants.js?h=cac072f25f71f353';
 import { editorState } from '../editing/state.js?h=f5a00ade96c986d5';
 import { motionFor, shapePoints, wallMotion } from '../geometry/deformation.js?h=587ae78c5fa0de7f';
 import { jointAnchor, rebaseJoints } from '../geometry/joint-frames.js?h=7c11887084f1ccac';
-import { cross2, distanceToSegment } from '../geometry/primitives.js?h=f53e9012af41e496';
-import { densePoints, insideShape, pointBounds, rawShapeSegments, shapeCentre, solidWall, translateShape, wrapWall } from '../geometry/strokes.js?h=99927a141af06378';
+import { cross2, distanceToSegment } from '../geometry/primitives.js?h=d83686ab54ef48a9';
+import { densePoints, insideShape, pointBounds, rawShapeSegments, shapeCentre, solidWall, translateShape, uniquePoints, wrapWall } from '../geometry/strokes.js?h=a18e3dee765ce0a6';
 import { ballState } from '../model/balls.js?h=7b3601d915f3b083';
 import { scene } from '../model/scene.js?h=d219b17088bd9ddc';
-import { constrain } from './ball-body.js?h=214752e05a5a4f43';
+import { constrain } from './ball-body.js?h=5e594af2a9c963f7';
 
 // Free (unpinned) walls are 2D rigid bodies. Mass is the existing mobility
 // (inverse mass = (10-anchor)/10); the inertia per unit mass, the centre of
@@ -54,15 +54,6 @@ function centreOfMass(shape){const body=rigidBody(shape),first=shape.points[0];r
 function wallCentre(shape){return shape.pin?shapeCentre(shape):centreOfMass(shape);}
 
 function wallReach(shape){return shape.pin?0:rigidBody(shape).reach;}
-
-// Point objects can repeat in a stroke; each is rotated exactly once.
-const uniqueCache=new WeakMap();
-function uniquePoints(shape){
- const cached=uniqueCache.get(shape);
- if(cached&&cached.points===shape.points&&cached.length===shape.points.length&&cached.cutouts===shape.cutouts&&cached.cutoutLength===(shape.cutouts?.length||0))return cached.list;
- const list=[...new Set([...shape.points,...(shape.cutouts||[])])];
- uniqueCache.set(shape,{points:shape.points,length:shape.points.length,cutouts:shape.cutouts,cutoutLength:shape.cutouts?.length||0,list});return list;
-}
 
 function rotateWall(shape,angle,pivot){
  if(!angle)return;
@@ -264,6 +255,16 @@ function wallGravity(shape,gx,gy,dt){
  wallImpulse(shape,centreOfMass(shape),gx*dt/mobility,gy*dt/mobility);
 }
 
+// Repeated impulses at the wall's own centre (magnets): the same result as
+// wallImpulse(shape,wallCentre(shape),x,y), with the lookups made once.
+function centrePusher(shape){
+ const mobility=wallMobility(shape);if(!mobility)return null;
+ const motion=motionFor(shape);
+ if(!shape.pin){rigidBody(shape);return {mobility,push(x,y){motion.vx+=x*mobility;motion.vy+=y*mobility;}};}
+ const point=shapeCentre(shape),lx=point.x-shape.pin.x,ly=point.y-shape.pin.y,inertia=wallAngularInertia(shape);
+ return {mobility,push(x,y){motion.omega=clamp(motion.omega+cross2(lx,ly,x,y)*mobility/inertia,-10,10);motion.vx=motion.vy=0;}};
+}
+
 function rotatePinnedWall(shape,angle){if(shape.pin)rotateWall(shape,angle,shape.pin);}
 
 function pinDrawnShape(shape,point){
@@ -327,4 +328,4 @@ function wallIsMoving(shape){
  const motion=wallMotion.get(shape);return Boolean(motion&&motion.points===shape.points&&(Math.hypot(motion.vx,motion.vy)>.02||Math.abs(motion.omega)>.001||motion.flex));
 }
 
-export { anchorMobility, centreOfMass, wallCentre, wallReach, rotateWall, setWarp, applyWallImpact, flexWall, advanceWalls, wallMobility, wallAngularInertia, wallVelocityAt, wallImpulse, rotatePinnedWall, pinDrawnShape, unpinDrawnShape, wallEffectiveInverse, wallContactCorrection, wallInverseMatrix, wallDisplace, wallIsMoving , wallGravity };
+export { centrePusher, anchorMobility, centreOfMass, wallCentre, wallReach, rotateWall, setWarp, applyWallImpact, flexWall, advanceWalls, wallMobility, wallAngularInertia, wallVelocityAt, wallImpulse, rotatePinnedWall, pinDrawnShape, unpinDrawnShape, wallEffectiveInverse, wallContactCorrection, wallInverseMatrix, wallDisplace, wallIsMoving , wallGravity };

@@ -1,10 +1,10 @@
 import { changes } from '../core/bridge.js?h=680d3db0c957a147';
 import { H, W } from '../core/constants.js?h=cac072f25f71f353';
-import { rotationHandle, selectedShapes } from '../editing/selection.js?h=baa89be1f7dbe59a';
+import { rotationHandle, selectedShapes } from '../editing/selection.js?h=b8d09e1f946dae62';
 import { editorState, gridStep } from '../editing/state.js?h=f5a00ade96c986d5';
 import { shapePoints } from '../geometry/deformation.js?h=587ae78c5fa0de7f';
-import { routeClosed, routePoints } from '../geometry/routes.js?h=865b4df3c307c3aa';
-import { pointBounds, shapeHasFill, wrapOffsets } from '../geometry/strokes.js?h=99927a141af06378';
+import { routeClosed, routePoints } from '../geometry/routes.js?h=acde7b73df32be02';
+import { pointBounds, shapeHasFill, wrapOffsets } from '../geometry/strokes.js?h=a18e3dee765ce0a6';
 import { ballState } from '../model/balls.js?h=7b3601d915f3b083';
 import { jointAnchor } from '../geometry/joint-frames.js?h=7c11887084f1ccac';
 import { noteColor } from '../model/colors.js?h=b6384cc1aa90a363';

@@ -1,16 +1,16 @@
 import { clamp } from '../core/constants.js?h=cac072f25f71f353';
 import { wallMotion } from '../geometry/deformation.js?h=587ae78c5fa0de7f';
-import { shapeBoundsOverlap } from '../geometry/primitives.js?h=f53e9012af41e496';
-import { collisionOffsets, pointBounds, shapeCentre, shapeSegments, solidWall, strokeContact, strokeNormal } from '../geometry/strokes.js?h=99927a141af06378';
+import { shapeBoundsOverlap } from '../geometry/primitives.js?h=d83686ab54ef48a9';
+import { collisionOffsets, pointBounds, shapeCentre, shapeSegments, solidWall, strokeContact, strokeNormal } from '../geometry/strokes.js?h=a18e3dee765ce0a6';
 import { scene } from '../model/scene.js?h=d219b17088bd9ddc';
-import { projectJoints, sharesJoint, solveJointVelocities } from './joints.js?h=b2f60fad66027d63';
-import { advanceWalls, flexWall, wallContactCorrection, wallEffectiveInverse, wallImpulse, wallIsMoving, wallMobility, wallReach, wallVelocityAt } from './wall-motion.js?h=bc7ce3061e34dbd7';
+import { projectJoints, sharesJoint, solveJointVelocities } from './joints.js?h=4b289475a6e311f2';
+import { advanceWalls, flexWall, wallContactCorrection, wallEffectiveInverse, wallImpulse, wallIsMoving, wallMobility, wallReach, wallVelocityAt } from './wall-motion.js?h=131ba21c6298e19c';
 
 // Only segments inside the other wall's padded bounds can touch it, so the
 // pairwise segment test runs on the overlap region instead of whole walls.
 function segmentsNear(segments,bounds,offset,pad){
  const minX=bounds.minX+offset.x-pad,maxX=bounds.maxX+offset.x+pad,minY=bounds.minY+offset.y-pad,maxY=bounds.maxY+offset.y+pad,near=[];
- for(const segment of segments){const [a,b]=segment;if(Math.max(a.x,b.x)<minX||Math.min(a.x,b.x)>maxX||Math.max(a.y,b.y)<minY||Math.min(a.y,b.y)>maxY)continue;near.push(segment);}
+ for(let i=0;i<segments.length;i++){const segment=segments[i],a=segment[0],b=segment[1];if(Math.max(a.x,b.x)<minX||Math.min(a.x,b.x)>maxX||Math.max(a.y,b.y)<minY||Math.min(a.y,b.y)>maxY)continue;near.push(segment);}
  return near;
 }
 

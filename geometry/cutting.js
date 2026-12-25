@@ -1,6 +1,6 @@
 import { shapePoints } from './deformation.js?h=587ae78c5fa0de7f';
-import { distanceToSegment, segmentOutsideCircle } from './primitives.js?h=f53e9012af41e496';
-import { insideBaseShape, rawShapeSegments, shapeSegments } from './strokes.js?h=99927a141af06378';
+import { distanceToSegment, segmentOutsideCircle } from './primitives.js?h=d83686ab54ef48a9';
+import { insideBaseShape, rawShapeSegments, shapeSegments } from './strokes.js?h=a18e3dee765ce0a6';
 import { reassignJoints } from './joint-frames.js?h=7c11887084f1ccac';
 
 function samePoint(a,b){return a&&b&&Math.hypot(a.x-b.x,a.y-b.y)<.06;}

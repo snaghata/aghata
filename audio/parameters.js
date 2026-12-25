@@ -1,12 +1,12 @@
 import { clamp } from '../core/constants.js?h=cac072f25f71f353';
 import { updateDrumFilter } from './drum-filter.js?h=e2119ef5f4b518f9';
-import { silenceBall } from './engine.js?h=d755aa4c3ed2c652';
+import { silenceBall } from './engine.js?h=d3fe72546b87d01a';
 import { MAX_RELEASE_START } from './envelope.js?h=7a615115ef94fbcc';
 import { smoothWaveSeam, smoothWaveSpan } from './oscillator.js?h=bb458175414a7742';
 import { sounds } from './patches.js?h=3fe9c8a8a1a37b76';
 import { sampleMinimumWidth, setSampleBoundary, setSampleMove } from './sample-region.js?h=e1e26a0cb5fa6125';
 import { normalizeEnvelope } from './envelope.js?h=7a615115ef94fbcc';
-import { updateSamplerSound } from './sampler.js?h=fa78205b5d63d4c7';
+import { updateSamplerSound } from './sampler.js?h=606b3dcdfc9bfca5';
 import { updateLiveSound } from './synth.js?h=1c46ea05a3fc9cec';
 
 // UI parameters are expressed in the patch's native units. Only controls

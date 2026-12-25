@@ -1,18 +1,18 @@
 import { stopPreview } from '../audio/preview.js?h=a56d4d65a8612364';
 import { readInstrument } from '../audio/patches.js?h=3fe9c8a8a1a37b76';
-import { recording, startSampleRecording, stopSampleRecording } from '../audio/recording.js?h=96644146fd1b4206';
+import { recording, startSampleRecording, stopSampleRecording } from '../audio/recording.js?h=469858a6cb4b1fcc';
 import { sliceBoundaries } from '../audio/sample-analysis.js?h=cccdc903a1b9f184';
 import { loadSample, setDrumSample, setDrumSlices } from '../audio/sample-files.js?h=078ae3af66a9ba33';
 import { decodeSampleBytes } from '../audio/wav.js?h=9b5c3663a114006f';
 import { uiUpdates } from '../core/bridge.js?h=680d3db0c957a147';
 import { preferences } from '../model/preferences.js?h=49163d8c1f01b730';
 import { ballState } from '../model/balls.js?h=7b3601d915f3b083';
-import { projectInfo } from '../storage/projects.js?h=97feca9b42459a2d';
+import { projectInfo } from '../storage/projects.js?h=6853310c14350fd1';
 import { addLibrarySample, deleteLibrarySample, listLibrarySamples, nextRecordedName, readLibrarySample } from '../storage/sample-library.js?h=6a1a810813ef8108';
 import { listSamulisSounds, readSamulisSample } from '../storage/samulis-sounds.js?h=1d8ff28f13174723';
-import { askNewName, loadingBoxes, renderSoundBoxes, resetSaveTarget, saveTarget } from './sound-lists.js?h=9f47c8f2f67e2bb6';
-import { deleteSamulis, moveToKaarna, moveToSamulis, samulisWritable, writeSamulisSample } from '../storage/sound-transfer.js?h=2abb0db22b5edca8';
-import { drumSelection } from './drum-selection.js?h=bf32f28ebf9ad0b5';
+import { askNewName, loadingBoxes, renderSoundBoxes, resetSaveTarget, saveTarget } from './sound-lists.js?h=3aef5b62e8acfa31';
+import { deleteSamulis, moveToKaarna, moveToSamulis, samulisWritable, writeSamulisSample } from '../storage/sound-transfer.js?h=07006f4ebd17bf4c';
+import { drumSelection } from './drum-selection.js?h=4637c2f96cfc1236';
 import { $, placeMenu } from './svg.js?h=02bc7a6934c5b6a0';
 
 // SLICE is an editor mode, not kit data: turning it off keeps the regions.

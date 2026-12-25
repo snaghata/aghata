@@ -1,15 +1,15 @@
 import { changes, uiActions, uiUpdates } from '../core/bridge.js?h=680d3db0c957a147';
 import { H, W, clamp, clone } from '../core/constants.js?h=cac072f25f71f353';
-import { loadSelectionControls } from './selection.js?h=baa89be1f7dbe59a';
+import { loadSelectionControls } from './selection.js?h=b8d09e1f946dae62';
 import { editorState, gridStep } from './state.js?h=f5a00ade96c986d5';
-import { clipWallByBite } from '../geometry/cutting.js?h=8a6f4f4b6be42860';
-import { distanceToSegment } from '../geometry/primitives.js?h=f53e9012af41e496';
-import { normalizePlayheadPaths, pathGeometry, routeClosed, routePoints } from '../geometry/routes.js?h=865b4df3c307c3aa';
-import { pointBounds } from '../geometry/strokes.js?h=99927a141af06378';
+import { clipWallByBite } from '../geometry/cutting.js?h=6c4398ab5e312302';
+import { distanceToSegment } from '../geometry/primitives.js?h=d83686ab54ef48a9';
+import { normalizePlayheadPaths, pathGeometry, routeClosed, routePoints } from '../geometry/routes.js?h=acde7b73df32be02';
+import { pointBounds } from '../geometry/strokes.js?h=a18e3dee765ce0a6';
 import { ballState } from '../model/balls.js?h=7b3601d915f3b083';
 import { rememberPlayheadPaths } from '../model/history.js?h=379fe9bc529e3934';
 import { scene } from '../model/scene.js?h=d219b17088bd9ddc';
-import { placePlayheadOnRoute, replacePlayheadPaths, resetPlayhead } from '../physics/playhead.js?h=8da2ef9a7837b9d1';
+import { placePlayheadOnRoute, replacePlayheadPaths, resetPlayhead } from '../physics/playhead.js?h=87cf66e9491ee83c';
 
 function appendPlayheadPath(index,points){
  const [path]=normalizePlayheadPaths([points]);if(!path)return false;

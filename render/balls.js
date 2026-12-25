@@ -1,11 +1,11 @@
 import { H, W, clamp, palette } from '../core/constants.js?h=cac072f25f71f353';
-import { wrapOffsets } from '../geometry/strokes.js?h=99927a141af06378';
+import { wrapOffsets } from '../geometry/strokes.js?h=a18e3dee765ce0a6';
 import { scene } from '../model/scene.js?h=d219b17088bd9ddc';
 import { changes } from '../core/bridge.js?h=680d3db0c957a147';
 import { readFlash } from '../model/collision-flash.js?h=1b192190b9e313bc';
 import { preferences } from '../model/preferences.js?h=49163d8c1f01b730';
 import { ballAppearance } from '../model/ball-appearance.js?h=98de42793a6dc02a';
-import { readBallVisual, readBallColor, readBoundaryContact, readDrawnContact, readPairContact } from '../physics/visual-state.js?h=569235a57eb0c3e8';
+import { readBallVisual, readBallColor, readBoundaryContact, readDrawnContact, readPairContact } from '../physics/visual-state.js?h=30e374921225b406';
 import { viewState, views } from '../ui/session.js?h=2aaf0cef49ae6621';
 import { svg } from '../ui/svg.js?h=02bc7a6934c5b6a0';
 import { spriteResource, beginSpriteFrame, refreshSpritePose } from './ball-sprites.js?h=885b36e6c106351b';

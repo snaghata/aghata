@@ -2,10 +2,10 @@ import { openRoute } from './modulation.js?h=c9f54d02b3650903';
 import { audioRuntime, bendTargets, resumeAudio, voicePool } from './context.js?h=c35d209509450bc6';
 import { drumIndex, drumShiftedIndex } from './drum-kit.js?h=f53f73627fecb76b';
 import { drumOctaveInput } from './drum-filter.js?h=e2119ef5f4b518f9';
-import { triggerDrumVoice } from './drum.js?h=ffda1bcb440250e9';
+import { triggerDrumVoice } from './drum.js?h=00f21108828aa206';
 import { releaseEnvelope } from './envelope.js?h=7a615115ef94fbcc';
 import { sounds } from './patches.js?h=3fe9c8a8a1a37b76';
-import { cleanupSampleVoice, sampleVoiceParams, triggerSampleVoice, voiceSampleOscillator } from './sampler.js?h=fa78205b5d63d4c7';
+import { cleanupSampleVoice, sampleVoiceParams, triggerSampleVoice, voiceSampleOscillator } from './sampler.js?h=606b3dcdfc9bfca5';
 import { triggerSynthVoice } from './synth.js?h=1c46ea05a3fc9cec';
 import { delaySend, duckForDrum, masterInput, setDelaySend } from './master-bus.js?h=27b1628a264e3329';
 import { ballState } from '../model/balls.js?h=7b3601d915f3b083';
@@ -56,7 +56,7 @@ function triggerVoice(ball,note,velocity=.8,length=420,held=false,contactGain=1,
  }else note=quantizeNote(note);
  const a=resumeAudio();if(!a||p.type==='sample'&&!p.sample)return null;
  const now=a.currentTime,freq=440*2**((note-69)/12),list=voicePool[ball];
- while(list.length>=(drum?8:4)){const old=list.shift();stopVoice(old,true);}
+ while(list.length>=(drum?6:4)){const old=list.shift();stopVoice(old,true);}
  const output=a.createGain(),volume=a.createGain();
  volume.gain.value=(ballState.balls[ball].settings.volume??80)/100*contactGain;output.connect(volume);
  const pan=options?.pan?clampPan(options.pan*(preferences.panWidth??100)/100):0;

@@ -1,7 +1,7 @@
 import { H, W } from '../core/constants.js?h=cac072f25f71f353';
 import { shapePoints, wallMotion } from './deformation.js?h=587ae78c5fa0de7f';
 import { rebaseJoints } from './joint-frames.js?h=7c11887084f1ccac';
-import { distanceToSegment, segmentClosest, segmentIntersectsRect, segmentOutsideCircle, wrapCoordinate } from './primitives.js?h=f53e9012af41e496';
+import { distanceToSegment, segmentClosest, segmentsWithin, segmentIntersectsRect, segmentOutsideCircle, wrapCoordinate } from './primitives.js?h=d83686ab54ef48a9';
 import { scene } from '../model/scene.js?h=d219b17088bd9ddc';
 
 // All callers treat offsets and segment arrays as read-only geometry views.
@@ -28,11 +28,19 @@ function wrapOffsets(bounds,padding=0){
  return edgeOffsets[mask];
 }
 
+// Point objects can repeat in a stroke; a rigid transform moves each one once.
+// The list is kept until the points change, because walls move many times a frame.
+const uniqueCache=new WeakMap();
+function uniquePoints(shape){
+ const {points,cutouts}=shape,cached=uniqueCache.get(shape);
+ if(cached&&cached.points===points&&cached.length===points.length&&cached.first===points[0]&&cached.last===points[points.length-1]&&cached.cutouts===cutouts&&cached.cutoutLength===(cutouts?.length||0))return cached.list;
+ const list=[...new Set([...points,...(cutouts||[])])];
+ uniqueCache.set(shape,{points,length:points.length,first:points[0],last:points[points.length-1],cutouts,cutoutLength:cutouts?.length||0,list});return list;
+}
+
 function translateShape(shape,dx,dy){
- // A point can occur more than once in an in-progress or older pencil stroke.
- // Translate each point object once so rigid geometry never stretches.
- for(const p of new Set(shape.points)){p.x+=dx;p.y+=dy;}
- for(const c of new Set(shape.cutouts||[])){c.x+=dx;c.y+=dy;}
+ const list=uniquePoints(shape);
+ for(let i=0;i<list.length;i++){const p=list[i];p.x+=dx;p.y+=dy;}
  if(shape.pin){shape.pin.x+=dx;shape.pin.y+=dy;}
 }
 
@@ -75,12 +83,14 @@ function insideBaseShape(p,shape){let inside=false,pts=shapePoints(shape);for(le
 function insideShape(p,shape){return insideBaseShape(p,shape)&&!(shape.cutouts||[]).some(c=>Math.hypot(p.x-c.x,p.y-c.y)<c.r);}
 
 function extendBounds(bounds,shape,pad){
- const motion=wallMotion.get(shape),flex=motion?.points===shape.points?motion.flex:null;
- for(let i=0;i<shape.points.length;i++){
-  const p=shape.points[i],x=p.x+(flex?.[i].x||0),y=p.y+(flex?.[i].y||0);
-  bounds.minX=Math.min(bounds.minX,x-pad);bounds.maxX=Math.max(bounds.maxX,x+pad);
-  bounds.minY=Math.min(bounds.minY,y-pad);bounds.maxY=Math.max(bounds.maxY,y+pad);
+ const motion=wallMotion.get(shape),flex=motion?.points===shape.points?motion.flex:null,points=shape.points;
+ let {minX,minY,maxX,maxY}=bounds;
+ for(let i=0;i<points.length;i++){
+  const p=points[i],x=flex?p.x+flex[i].x:p.x,y=flex?p.y+flex[i].y:p.y;
+  if(x-pad<minX)minX=x-pad;if(x+pad>maxX)maxX=x+pad;
+  if(y-pad<minY)minY=y-pad;if(y+pad>maxY)maxY=y+pad;
  }
+ bounds.minX=minX;bounds.minY=minY;bounds.maxX=maxX;bounds.maxY=maxY;
 }
 
 function pointBounds(shapes,includeStroke=false){
@@ -141,20 +151,50 @@ function overlapsMaterial(ball,shape,r){
 const solidWall=shape=>shape.material==='note'||shape.material==='mute';
 
 function shapeCentre(shape){
-  const points=shape.points;
-  return {x:points.reduce((sum,p)=>sum+p.x,0)/points.length,y:points.reduce((sum,p)=>sum+p.y,0)/points.length};
+  const points=shape.points;let x=0,y=0;
+  for(let i=0;i<points.length;i++){x+=points[i].x;y+=points[i].y;}
+  return {x:x/points.length,y:y/points.length};
+}
+
+// The deepest contact of two strokes. The second stroke is laid out as numbers
+// (ends, then bounds) with bounds for every eight segments, so parts that cannot
+// be closer than the best contact so far are passed over without objects.
+const BLOCK=8;
+let ends=new Float64Array(8*256),blocks=new Float64Array(4*32);
+function layOut(segments,offset){
+ const n=segments.length;
+ if(ends.length<n*8){ends=new Float64Array(n*16);blocks=new Float64Array(4*Math.ceil(n*2/BLOCK));}
+ for(let start=0,block=0;start<n;start+=BLOCK,block+=4){
+  let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;
+  for(let j=start,k=start*8;j<n&&j<start+BLOCK;j++,k+=8){
+   const c=segments[j][0],d=segments[j][1],cx=c.x+offset.x,cy=c.y+offset.y,dx=d.x+offset.x,dy=d.y+offset.y;
+   const x0=cx<dx?cx:dx,x1=cx<dx?dx:cx,y0=cy<dy?cy:dy,y1=cy<dy?dy:cy;
+   ends[k]=cx;ends[k+1]=cy;ends[k+2]=dx;ends[k+3]=dy;ends[k+4]=x0;ends[k+5]=x1;ends[k+6]=y0;ends[k+7]=y1;
+   if(x0<minX)minX=x0;if(x1>maxX)maxX=x1;if(y0<minY)minY=y0;if(y1>maxY)maxY=y1;
+  }
+  blocks[block]=minX;blocks[block+1]=maxX;blocks[block+2]=minY;blocks[block+3]=maxY;
+ }
 }
 
 function strokeContact(segmentsA,segmentsB,pad,offset={x:0,y:0}){
- let best=null;
- for(const [a,b] of segmentsA)for(const [rawC,rawD] of segmentsB){
-  const cx=rawC.x+offset.x,cy=rawC.y+offset.y,dx=rawD.x+offset.x,dy=rawD.y+offset.y;
-  if(Math.max(a.x,b.x)+pad<Math.min(cx,dx)||Math.max(cx,dx)+pad<Math.min(a.x,b.x)||Math.max(a.y,b.y)+pad<Math.min(cy,dy)||Math.max(cy,dy)+pad<Math.min(a.y,b.y))continue;
-  const c={x:cx,y:cy},d={x:dx,y:dy};
-  const contact=segmentClosest(a,b,c,d);
-  if(contact.distance<=pad&&(!best||contact.distance<best.distance)){
-   best={...contact,depth:pad-contact.distance,wallDX:d.x-c.x,wallDY:d.y-c.y,offset};
-   if(contact.distance<.00001)return best;
+ const n=segmentsB.length;layOut(segmentsB,offset);
+ let best=null,reach=pad,margin=pad;
+ for(let i=0;i<segmentsA.length;i++){
+  const a=segmentsA[i][0],b=segmentsA[i][1],minX=Math.min(a.x,b.x),maxX=Math.max(a.x,b.x),minY=Math.min(a.y,b.y),maxY=Math.max(a.y,b.y);
+  for(let start=0,block=0;start<n;start+=BLOCK,block+=4){
+   if(maxX+margin<blocks[block]||blocks[block+1]+margin<minX||maxY+margin<blocks[block+2]||blocks[block+3]+margin<minY)continue;
+   const last=Math.min(n,start+BLOCK);
+   for(let j=start,k=start*8;j<last;j++,k+=8){
+    if(maxX+margin<ends[k+4]||ends[k+5]+margin<minX||maxY+margin<ends[k+6]||ends[k+7]+margin<minY)continue;
+    const cx=ends[k],cy=ends[k+1],dx=ends[k+2],dy=ends[k+3];
+    if(!segmentsWithin(a,b,cx,cy,dx,dy,reach))continue;
+    const c={x:cx,y:cy},d={x:dx,y:dy},contact=segmentClosest(a,b,c,d);
+    if(contact.distance<=pad&&(!best||contact.distance<best.distance)){
+     best={...contact,depth:pad-contact.distance,wallDX:d.x-c.x,wallDY:d.y-c.y,offset};
+     if(contact.distance<.00001)return best;
+     reach=contact.distance;margin=Math.min(pad,reach+.001);
+    }
+   }
   }
  }
  return best;
@@ -181,4 +221,4 @@ function shapeIntersectsRect(shape,rect){
  return [{x:rect.minX,y:rect.minY},{x:rect.minX,y:rect.maxY},{x:rect.maxX,y:rect.minY},{x:rect.maxX,y:rect.maxY}].some(p=>insideShape(p,shape));
 }
 
-export { wrappedDelta, wrapOffsets, translateShape, wrapWall, rawShapeSegments, shapeSegments, insideBaseShape, insideShape, pointBounds, transformShapes, densePoints, shapeContact, overlapsMaterial, solidWall, shapeCentre, strokeContact, strokeNormal, collisionOffsets, shapeHasFill, shapeIntersectsRect };
+export { uniquePoints, wrappedDelta, wrapOffsets, translateShape, wrapWall, rawShapeSegments, shapeSegments, insideBaseShape, insideShape, pointBounds, transformShapes, densePoints, shapeContact, overlapsMaterial, solidWall, shapeCentre, strokeContact, strokeNormal, collisionOffsets, shapeHasFill, shapeIntersectsRect };

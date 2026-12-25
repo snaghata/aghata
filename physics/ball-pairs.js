@@ -1,8 +1,8 @@
 import { H, W, clamp } from '../core/constants.js?h=cac072f25f71f353';
-import { wrappedDelta } from '../geometry/strokes.js?h=99927a141af06378';
-import { ballSoftness, beginPairRecovery, constrain, detachPairContact, hasSoftContact, radius } from './ball-body.js?h=214752e05a5a4f43';
+import { wrappedDelta } from '../geometry/strokes.js?h=a18e3dee765ce0a6';
+import { ballSoftness, beginPairRecovery, constrain, detachPairContact, hasSoftContact, radius } from './ball-body.js?h=5e594af2a9c963f7';
 import { flashBall } from '../model/collision-flash.js?h=1b192190b9e313bc';
-import { releaseBallShape, solveCompression } from './springs.js?h=2ab512c44aaf25fd';
+import { releaseBallShape, solveCompression } from './springs.js?h=97c66a12ed830935';
 
 // Two deformable balls share one normal contact spring. Their individual
 // softness controls how much of the compression each body takes, while

@@ -1,13 +1,13 @@
 import { AGHATA_SVGS } from '../ui-source.js?h=3e06c8e9cdaf10ac';
-import { bindBallTable } from './ball-table.js?h=a0e32e3bb744de78';
-import { bindDrum } from './drum-panel.js?h=ed617fbb9f843a7f';
-import { bindPlayheadButtons } from './playhead-controls.js?h=9ef38384354404ec';
-import { bindSampler } from './sampler-panel.js?h=ee45f406fee8036a';
-import { bindSequencer } from './sequencer.js?h=6c34b49434dd6032';
+import { bindBallTable } from './ball-table.js?h=088bac3cbd68068c';
+import { bindDrum } from './drum-panel.js?h=bbaff55b3ef58e14';
+import { bindPlayheadButtons } from './playhead-controls.js?h=c1fb219ae0ca0325';
+import { bindSampler } from './sampler-panel.js?h=0b4b73cf2ee74b4b';
+import { bindSequencer } from './sequencer.js?h=43bbc7ab8fe77622';
 import { bindDelayPanel } from './delay-panel.js?h=aa0b7e38aef42c9d';
-import { bindTransportPanel } from './transport-panel.js?h=3a289e0ced2d7d7d';
+import { bindTransportPanel } from './transport-panel.js?h=92d4c22b0db5bff5';
 import { svg, themeArtwork } from './svg.js?h=02bc7a6934c5b6a0';
-import { bindSynth } from './synth-panel.js?h=bd8e081ea280a1f4';
+import { bindSynth } from './synth-panel.js?h=3f5c36d3761b34af';
 
 // Advanced artwork comes from the new layout SVG (AGHATA_SVGS.layout). The
 // synthesizer panel keeps the original advanced artwork, addressed by its

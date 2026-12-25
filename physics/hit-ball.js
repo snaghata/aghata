@@ -1,15 +1,15 @@
 import { music } from '../core/bridge.js?h=680d3db0c957a147';
 import { crossedBeat } from '../core/clock.js?h=f308c7178a31a26e';
 import { H, W, clamp } from '../core/constants.js?h=cac072f25f71f353';
-import { wrapCoordinate } from '../geometry/primitives.js?h=f53e9012af41e496';
-import { overlapsMaterial, shapeCentre, solidWall, wrappedDelta } from '../geometry/strokes.js?h=99927a141af06378';
+import { wrapCoordinate } from '../geometry/primitives.js?h=d83686ab54ef48a9';
+import { overlapsMaterial, shapeCentre, solidWall, wrappedDelta } from '../geometry/strokes.js?h=a18e3dee765ce0a6';
 import { flashBall } from '../model/collision-flash.js?h=1b192190b9e313bc';
 import { scene } from '../model/scene.js?h=d219b17088bd9ddc';
 import { loopBeats } from '../model/timing.js?h=9eebb925a2d246d4';
-import { advanceBallShape, ballSoftness, constrain, edgeBoundary, edgeContactMap, hasSoftContact, maxCompression, radius, recoverBallSpeed, coastBall, restingImpact, restitution } from './ball-body.js?h=214752e05a5a4f43';
-import { FREE_MAX_SPEED, gravity, gravityActive } from './gravity.js?h=309fb6a946ebfa33';
-import { advanceDrawnContact, collideDrawnWalls } from './drawn-contacts.js?h=64bb8fcb72de275c';
-import { beginCompression, releaseBallShape, stepCompression, tangentMotion } from './springs.js?h=2ab512c44aaf25fd';
+import { advanceBallShape, ballSoftness, constrain, edgeBoundary, edgeContactMap, hasSoftContact, maxCompression, radius, recoverBallSpeed, coastBall, restingImpact, restitution } from './ball-body.js?h=5e594af2a9c963f7';
+import { FREE_MAX_SPEED, gravity, gravityActive } from './gravity.js?h=49cd5a7860c7d1e2';
+import { advanceDrawnContact, collideDrawnWalls } from './drawn-contacts.js?h=1bce1771e73fb362';
+import { beginCompression, releaseBallShape, stepCompression, tangentMotion } from './springs.js?h=97c66a12ed830935';
 
 function advanceFieldAxis(ball,axis,dt,scale){
  const contacts=edgeContactMap(ball),velocityKey=axis==='x'?'vx':'vy',other=axis==='x'?'y':'x',otherVelocity=axis==='x'?'vy':'vx';

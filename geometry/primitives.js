@@ -17,6 +17,37 @@ function segmentPairDistance(a,b,c,d){
 /* Wall hinges and optional rigid-body contacts. Angles and velocities are in world units. */
 function cross2(ax,ay,bx,by){return ax*by-ay*bx;}
 
+function pointSegmentSquared(px,py,ax,ay,bx,by){
+ const dx=bx-ax,dy=by-ay,len=dx*dx+dy*dy;let x=ax,y=ay;
+ if(len>=.001){let t=((px-ax)*dx+(py-ay)*dy)/len;t=t<0?0:t>1?1:t;x=ax+t*dx;y=ay+t*dy;}
+ return (px-x)**2+(py-y)**2;
+}
+
+// Whether two segments can be within reach of each other. A cheap test without
+// objects, slightly generous, so segmentClosest decides every close case.
+function segmentsWithin(a,b,cx,cy,dx,dy,reach){
+ const limit=reach*reach*1.000001+1e-6;
+ if(pointSegmentSquared(a.x,a.y,cx,cy,dx,dy)<=limit||pointSegmentSquared(b.x,b.y,cx,cy,dx,dy)<=limit)return true;
+ if(pointSegmentSquared(cx,cy,a.x,a.y,b.x,b.y)<=limit||pointSegmentSquared(dx,dy,a.x,a.y,b.x,b.y)<=limit)return true;
+ const rx=b.x-a.x,ry=b.y-a.y,sx=dx-cx,sy=dy-cy,det=cross2(rx,ry,sx,sy);
+ if(Math.abs(det)<=1e-8)return false;
+ const t=cross2(cx-a.x,cy-a.y,sx,sy)/det,u=cross2(cx-a.x,cy-a.y,rx,ry)/det;
+ return t>=0&&t<=1&&u>=0&&u<=1;
+}
+
+// The closest point of a stroke: the first of the nearest segments, as
+// distanceToSegment gives it. Farther segments are passed over without objects.
+function nearestOnSegments(p,segments){
+ let nearest=null,limit=Infinity;
+ for(let i=0;i<segments.length;i++){
+  const a=segments[i][0],b=segments[i][1];
+  if(pointSegmentSquared(p.x,p.y,a.x,a.y,b.x,b.y)>limit)continue;
+  const hit=distanceToSegment(p,a,b);
+  if(!nearest||hit.distance<nearest.distance){nearest=hit;limit=hit.distance*hit.distance*1.000001+1e-6;}
+ }
+ return nearest;
+}
+
 // Closest points on two finite stroke segments, including a true crossing.
 function segmentClosest(a,b,c,d){
  const rx=b.x-a.x,ry=b.y-a.y,sx=d.x-c.x,sy=d.y-c.y,det=cross2(rx,ry,sx,sy);
@@ -61,4 +92,4 @@ function segmentIntersectsRect(a,b,rect){
  return true;
 }
 
-export { wrapCoordinate, distanceToSegment, segmentPairDistance, cross2, segmentClosest, segmentBoundsOverlap, shapeBoundsOverlap, segmentOutsideCircle, selectionRect, segmentIntersectsRect };
+export { segmentsWithin, nearestOnSegments, wrapCoordinate, distanceToSegment, segmentPairDistance, cross2, segmentClosest, segmentBoundsOverlap, shapeBoundsOverlap, segmentOutsideCircle, selectionRect, segmentIntersectsRect };

@@ -2,7 +2,7 @@ import { audioRuntime } from './context.js?h=c35d209509450bc6';
 import { drumVoiceSettings, isNeutralDrumEnvelope } from './drum-kit.js?h=f53f73627fecb76b';
 import { envelopeAt, envelopeTiming } from './envelope.js?h=7a615115ef94fbcc';
 import { sounds } from './patches.js?h=3fe9c8a8a1a37b76';
-import { reversedSample } from './sampler.js?h=fa78205b5d63d4c7';
+import { reversedSample } from './sampler.js?h=606b3dcdfc9bfca5';
 
 // One drum hit: an AudioBufferSourceNode reading the already decoded buffer
 // (the reversed copy is cached per buffer), so nothing is decoded or copied

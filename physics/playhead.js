@@ -1,13 +1,13 @@
 import { changes, music } from '../core/bridge.js?h=680d3db0c957a147';
 import { H, W, clamp } from '../core/constants.js?h=cac072f25f71f353';
-import { distanceToSegment, wrapCoordinate } from '../geometry/primitives.js?h=f53e9012af41e496';
-import { pathGeometry, pathPose, playheadLine } from '../geometry/routes.js?h=865b4df3c307c3aa';
+import { distanceToSegment, wrapCoordinate } from '../geometry/primitives.js?h=d83686ab54ef48a9';
+import { pathGeometry, pathPose, playheadLine } from '../geometry/routes.js?h=acde7b73df32be02';
 import { ballState } from '../model/balls.js?h=7b3601d915f3b083';
 import { clock, beatPhase } from '../core/clock.js?h=f308c7178a31a26e';
 import { scene } from '../model/scene.js?h=d219b17088bd9ddc';
 import { loopBeats } from '../model/timing.js?h=9eebb925a2d246d4';
-import { clearPairContacts, constrain, radius } from './ball-body.js?h=214752e05a5a4f43';
-import { checkPlayheadNotes, releasePlayheadContacts } from './playhead-notes.js?h=d5e5fbdc968acb5d';
+import { clearPairContacts, constrain, radius } from './ball-body.js?h=5e594af2a9c963f7';
+import { checkPlayheadNotes, releasePlayheadContacts } from './playhead-notes.js?h=ba07ca7ac98154f4';
 
 function placePlayheadOnRoute(ball){
  const head=ball.head,pose=head?.geometry&&pathPose(head.geometry,head.distance,head.direction);

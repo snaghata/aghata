@@ -1,6 +1,6 @@
 import { W } from '../core/constants.js?h=cac072f25f71f353';
-import { routeTools } from '../editing/drawing.js?h=5f5551d322ebfb2c';
-import { beginFieldGesture, endFieldGesture, moveFieldGesture } from '../editing/field-editor.js?h=d1366cdde9769e09';
+import { routeTools } from '../editing/drawing.js?h=d4f18a910281eeeb';
+import { beginFieldGesture, endFieldGesture, moveFieldGesture } from '../editing/field-editor.js?h=d257556576defe67';
 import { editorState } from '../editing/state.js?h=f5a00ade96c986d5';
 import { brush } from '../model/brush.js?h=0e4901824a4e96dc';
 import { scene } from '../model/scene.js?h=d219b17088bd9ddc';

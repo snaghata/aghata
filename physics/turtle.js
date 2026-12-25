@@ -1,9 +1,9 @@
 import { changes, music } from '../core/bridge.js?h=680d3db0c957a147';
 import { H, W, clamp, clone } from '../core/constants.js?h=cac072f25f71f353';
 import { editorState } from '../editing/state.js?h=f5a00ade96c986d5';
-import { clipWallByBite } from '../geometry/cutting.js?h=8a6f4f4b6be42860';
-import { distanceToSegment } from '../geometry/primitives.js?h=f53e9012af41e496';
-import { shapeSegments } from '../geometry/strokes.js?h=99927a141af06378';
+import { clipWallByBite } from '../geometry/cutting.js?h=6c4398ab5e312302';
+import { distanceToSegment } from '../geometry/primitives.js?h=d83686ab54ef48a9';
+import { shapeSegments } from '../geometry/strokes.js?h=a18e3dee765ce0a6';
 import { MOUTH_REACH, SHELL_X, SHELL_Y, TURTLE_MARGIN, TURTLE_SCALE } from '../geometry/turtle-metrics.js?h=1157a1e83c238191';
 import { makeShape } from '../model/brush.js?h=0e4901824a4e96dc';
 import { noteColor } from '../model/colors.js?h=b6384cc1aa90a363';

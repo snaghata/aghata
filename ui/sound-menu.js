@@ -1,16 +1,16 @@
 import { stopPreview } from '../audio/preview.js?h=a56d4d65a8612364';
 import { readInstrument } from '../audio/patches.js?h=3fe9c8a8a1a37b76';
-import { setInstrumentType } from '../audio/parameters.js?h=cae7b42db1c1fe7a';
+import { setInstrumentType } from '../audio/parameters.js?h=515d7e73f92390ca';
 import { setBallSample } from '../audio/sample-files.js?h=078ae3af66a9ba33';
 import { decodeSampleBytes, sampleWav } from '../audio/wav.js?h=9b5c3663a114006f';
 import { uiUpdates } from '../core/bridge.js?h=680d3db0c957a147';
 import { ballState } from '../model/balls.js?h=7b3601d915f3b083';
-import { applyDrumKit, loadDrumKit, saveDrumKit } from '../storage/drum-kits.js?h=5d36a5e282962b1a';
-import { applyInstrumentPreset, deleteInstrumentPreset, loadInstrumentPreset, presetEntry, readPresetSample, readPresets, saveInstrumentPreset } from '../storage/presets.js?h=77d38f956d84b730';
+import { applyDrumKit, loadDrumKit, saveDrumKit } from '../storage/drum-kits.js?h=bd2e08e6489fbfee';
+import { applyInstrumentPreset, deleteInstrumentPreset, loadInstrumentPreset, presetEntry, readPresetSample, readPresets, saveInstrumentPreset } from '../storage/presets.js?h=15ed2edda8186779';
 import { deleteLibraryKit, deleteLibrarySample, listLibraryKits, listLibrarySamples, readLibrarySample } from '../storage/sample-library.js?h=6a1a810813ef8108';
 import { listSamulisSounds, readSamulisKit, readSamulisPreset, readSamulisSample } from '../storage/samulis-sounds.js?h=1d8ff28f13174723';
-import { askNewName, loadingBoxes, renderSoundBoxes, resetSaveTarget, saveTarget } from './sound-lists.js?h=9f47c8f2f67e2bb6';
-import { deleteSamulis, moveToKaarna, moveToSamulis, samulisWritable, writeSamulisKit, writeSamulisPreset } from '../storage/sound-transfer.js?h=2abb0db22b5edca8';
+import { askNewName, loadingBoxes, renderSoundBoxes, resetSaveTarget, saveTarget } from './sound-lists.js?h=3aef5b62e8acfa31';
+import { deleteSamulis, moveToKaarna, moveToSamulis, samulisWritable, writeSamulisKit, writeSamulisPreset } from '../storage/sound-transfer.js?h=07006f4ebd17bf4c';
 import { viewState } from './session.js?h=2aaf0cef49ae6621';
 import { $, placeMenu } from './svg.js?h=02bc7a6934c5b6a0';
 

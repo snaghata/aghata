@@ -1,5 +1,5 @@
 import { W, clamp } from '../core/constants.js?h=cac072f25f71f353';
-import { ballSoftness, maxCompression, radius } from './ball-body.js?h=214752e05a5a4f43';
+import { ballSoftness, maxCompression, radius } from './ball-body.js?h=5e594af2a9c963f7';
 
 // The same damped spring drives both field edges and drawn walls. The peak
 // comes from the incoming normal speed and the free path since the last hit.

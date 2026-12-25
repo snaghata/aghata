@@ -1,9 +1,9 @@
 import { changes, uiUpdates } from '../core/bridge.js?h=680d3db0c957a147';
 import { H, W, clamp, clone } from '../core/constants.js?h=cac072f25f71f353';
 import { editorState, gridStep } from './state.js?h=f5a00ade96c986d5';
-import { selectionRect } from '../geometry/primitives.js?h=f53e9012af41e496';
+import { selectionRect } from '../geometry/primitives.js?h=d83686ab54ef48a9';
 import { jointConnected, rebaseJoints, remapJointIds } from '../geometry/joint-frames.js?h=7c11887084f1ccac';
-import { insideShape, pointBounds, shapeContact, shapeHasFill, shapeIntersectsRect, transformShapes, wrapOffsets, wrapWall } from '../geometry/strokes.js?h=99927a141af06378';
+import { insideShape, pointBounds, shapeContact, shapeHasFill, shapeIntersectsRect, transformShapes, wrapOffsets, wrapWall } from '../geometry/strokes.js?h=a18e3dee765ce0a6';
 import { brush } from '../model/brush.js?h=0e4901824a4e96dc';
 import { rememberDrawing } from '../model/history.js?h=379fe9bc529e3934';
 import { currentShapes, scene } from '../model/scene.js?h=d219b17088bd9ddc';
