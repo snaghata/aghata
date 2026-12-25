@@ -1,5 +1,5 @@
-import { solidWall } from '../geometry/strokes.js?h=a18e3dee765ce0a6';
-import { wallGravity } from './wall-motion.js?h=131ba21c6298e19c';
+import { solidWall } from '../geometry/strokes.js?h=abf440ebc037a1dc';
+import { wallGravity } from './wall-motion.js?h=9e0be9c209f26965';
 
 // GYRO GRAVITY: one global acceleration in the drawing plane (layout units/s²
 // along the field axes), set from the iPad's tilt by ui/tilt.js. It is zero

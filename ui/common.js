@@ -1,26 +1,26 @@
-import { beginParameterChange, parameterValue, setParameter } from '../editing/parameters.js?h=24688cbcdd5b0c7f';
+import { beginParameterChange, parameterValue, setParameter, sizesText } from '../editing/parameters.js?h=fa540c6b654215af';
 import { readInstrument } from '../audio/patches.js?h=3fe9c8a8a1a37b76';
-import { newDrawingProject } from '../storage/projects.js?h=6853310c14350fd1';
+import { newDrawingProject } from '../storage/projects.js?h=e3a9ded479061ba4';
 import { changes, music, transport, uiActions, uiUpdates } from '../core/bridge.js?h=680d3db0c957a147';
-import { RANDOM_STYLE_COUNT, chooseMaterial, chooseNote, clearDrawing, generateRandomDrawing, selectDrawingBank } from '../editing/drawing.js?h=d4f18a910281eeeb';
-import { applySelectionOperation, selectAllShapes } from '../editing/selection.js?h=b8d09e1f946dae62';
-import { ballState } from '../model/balls.js?h=7b3601d915f3b083';
-import { brush } from '../model/brush.js?h=0e4901824a4e96dc';
-import { defaultKeyColors } from '../model/colors.js?h=b6384cc1aa90a363';
-import { redoDrawing, undoDrawing } from '../model/history.js?h=379fe9bc529e3934';
-import { preferences } from '../model/preferences.js?h=49163d8c1f01b730';
-import { scene } from '../model/scene.js?h=d219b17088bd9ddc';
-import { toggleTurtle } from '../physics/turtle.js?h=b5b6aaf0a28b84fe';
+import { RANDOM_STYLE_COUNT, chooseMaterial, chooseNote, clearDrawing, generateRandomDrawing, selectDrawingBank } from '../editing/drawing.js?h=d07c23dfaab52e0a';
+import { applySelectionOperation, selectAllShapes } from '../editing/selection.js?h=218b92acbf94af28';
+import { ballState } from '../model/balls.js?h=609e2b69bb179cd8';
+import { brush } from '../model/brush.js?h=2a9c62c15b909230';
+import { defaultKeyColors } from '../model/colors.js?h=9b62c3a22d83895b';
+import { redoDrawing, undoDrawing } from '../model/history.js?h=e4c4b96dca2cff9c';
+import { preferences } from '../model/preferences.js?h=0aea4a600ef4ce3c';
+import { scene } from '../model/scene.js?h=f5fa828e4dc1cbea';
+import { toggleTurtle } from '../physics/turtle.js?h=75b3069db189a8f5';
 import { toolbarArtwork } from './layout-map.js?h=5f2aa777d3e4dade';
-import { bindToolCells, refreshToolCells } from './tool-cells.js?h=434d8207052fe3b5';
-import { barFraction, createBar, setBar } from './bar-slider.js?h=0f9f0f34228fb514';
-import { bindMasterPanel, refreshMasterPanel } from './master-panel.js?h=b96195d739508b3a';
-import { awaken, doubling, dragHit, makeHit, range } from './controls.js?h=4875b6e09e90a9bc';
-import { saveProject } from './project-menu.js?h=86fcb85e24081e5e';
+import { bindToolCells, refreshToolCells } from './tool-cells.js?h=3cfcf5d1b7146ae1';
+import { barFraction, createBar, setBar } from './bar-slider.js?h=63bd85aa75daffda';
+import { bindMasterPanel, refreshMasterPanel } from './master-panel.js?h=3b8b22c4e2ce5b46';
+import { awaken, doubling, dragHit, makeHit, range } from './controls.js?h=814169bd6dd020c0';
+import { saveProject } from './project-menu.js?h=f7681b903d2c5506';
 import { viewState, views } from './session.js?h=2aaf0cef49ae6621';
 import { $, box, cream, label, setText, svg } from './svg.js?h=02bc7a6934c5b6a0';
-import { saveTheme } from '../storage/preferences.js?h=6633078c8217949c';
-import { refreshGyroSettings } from './tilt.js?h=03122e935ad9aa43';
+import { saveTheme } from '../storage/preferences.js?h=7a6f949326b115bf';
+import { refreshGyroSettings } from './tilt.js?h=33c39244c43f269b';
 
 function refreshToolSelection(v){
  // Several tool names share one cycling cell (SHAPE: rectangle, ellipse, line).
@@ -115,9 +115,11 @@ function bindCommon(v){
  // The former FULLSCREEN cell exports the drawing as an image (label: export).
  setText(v.art.exportLabel,'export');
  hit(32.67,1512.7,160.15,41.4,'Image export',()=>uiActions.exportImage());
- v.playShape=v.playNodes[1].getAttribute('points');{const p=v.playShape.trim().split(/[\s,]+/).map(Number),xs=p.filter((_,i)=>i%2===0),ys=p.filter((_,i)=>i%2===1),b={x:Math.min(...xs),y:Math.min(...ys),width:Math.max(...xs)-Math.min(...xs),height:Math.max(...ys)-Math.min(...ys)},side=b.height*.82,x=b.x+(b.width-side)/2,y=b.y+(b.height-side)/2;v.stopShape=`${x} ${y} ${x+side} ${y} ${x+side} ${y+side} ${x} ${y+side}`;}
- const area=v.playNodes[3];v.playHit=hit(area.x,area.y,area.w,area.h,'Play / stop',()=>{uiActions.toggleTransport();});
- hit(33.539,107.959,159.037,115.75,'Settings',()=>{$('finger').checked=preferences.finger;$('show-pins').checked=preferences.showPins;$('show-grid').checked=preferences.showGrid;refreshGyroSettings();$('pan-width').value=preferences.panWidth;$('magnet-model').value=preferences.magnetModel;$('slice-method').value=preferences.sliceMethod;$('collision-flash').value=preferences.collisionFlash?'on':'off';$('selection-box').checked=preferences.selectionBox!=='drag';$('pan-width-value').textContent=`${preferences.panWidth} %`;for(const key of ['reverb','glue']){$(key).value=preferences[key];$(`${key}-value`).textContent=`${preferences[key]} %`;}$('tempo').value=scene.tempo;$('bpm').textContent=scene.tempo;uiUpdates.materialSettings();uiUpdates.batSettings();uiUpdates.weightSettings();uiUpdates.ballAppearanceSettings();uiUpdates.turtleSettings();uiActions.openThemeSettings();ballState.balls.forEach((ball,i)=>{$(`ball-color-${i}`).value=ball.color;});$('settings').showModal();});
+ if(v.playNodes){
+  v.playShape=v.playNodes[1].getAttribute('points');{const p=v.playShape.trim().split(/[\s,]+/).map(Number),xs=p.filter((_,i)=>i%2===0),ys=p.filter((_,i)=>i%2===1),b={x:Math.min(...xs),y:Math.min(...ys),width:Math.max(...xs)-Math.min(...xs),height:Math.max(...ys)-Math.min(...ys)},side=b.height*.82,x=b.x+(b.width-side)/2,y=b.y+(b.height-side)/2;v.stopShape=`${x} ${y} ${x+side} ${y} ${x+side} ${y+side} ${x} ${y+side}`;}
+  const area=v.playNodes[3];v.playHit=hit(area.x,area.y,area.w,area.h,'Play / stop',()=>{uiActions.toggleTransport();});
+ }
+ hit(33.539,107.959,159.037,115.75,'Settings',()=>{$('finger').checked=preferences.finger;$('show-pins').checked=preferences.showPins;$('show-grid').checked=preferences.showGrid;refreshGyroSettings();uiUpdates.controlDirection();$('pan-width').value=preferences.panWidth;$('magnet-model').value=preferences.magnetModel;$('slice-method').value=preferences.sliceMethod;$('collision-flash').value=preferences.collisionFlash?'on':'off';$('selection-box').checked=preferences.selectionBox!=='drag';$('pan-width-value').textContent=`${preferences.panWidth} %`;for(const key of ['reverb','glue']){$(key).value=preferences[key];$(`${key}-value`).textContent=`${preferences[key]} %`;}$('tempo').value=scene.tempo;$('bpm').textContent=scene.tempo;uiUpdates.materialSettings();uiUpdates.batSettings();uiUpdates.weightSettings();uiUpdates.ballAppearanceSettings();uiUpdates.turtleSettings();uiActions.openThemeSettings();ballState.balls.forEach((ball,i)=>{$(`ball-color-${i}`).value=ball.color;});$('settings').showModal();});
  hit(33.373,28.384,159.37,79.57,'Toggle turtle',()=>toggleTurtle());
  const toolsArt=toolbarArtwork(v.art.tools),strokeText=toolsArt.strokeLabel.querySelector('text'),forceText=toolsArt.forceLabel.querySelector('text');
  // The references were resolved on the untouched toolbar before moving it.
@@ -126,9 +128,9 @@ function bindCommon(v){
  bindToolCells(v,toolsArt);
  strokeText.setAttribute('transform','translate(113.25 432.4)');strokeText.setAttribute('font-size',20);strokeText.setAttribute('text-anchor','middle');
  toolsArt.forceFill.setAttribute('width',158.755);
- Object.assign(v.common,{stroke:createBar(v,toolsArt.strokeFrame,strokeText,{fill:toolsArt.strokeFill,words:{before:'line',widest:'60'}}),force:createBar(v,toolsArt.forceFill,forceText,{fill:toolsArt.forceFill,words:{before:'strenght',widest:'10.0'}}),grid:createBar(v,toolsArt.gridFrame,toolsArt.gridLabel.querySelector('text'),{words:{before:'grid',widest:'60'}})});
+ Object.assign(v.common,{stroke:createBar(v,toolsArt.strokeFrame,strokeText,{fill:toolsArt.strokeFill,words:{before:'size',widest:'60'}}),force:createBar(v,toolsArt.forceFill,forceText,{fill:toolsArt.forceFill,words:{before:'strenght',widest:'10.0'}}),grid:createBar(v,toolsArt.gridFrame,toolsArt.gridLabel.querySelector('text'),{words:{before:'grid',widest:'60'}})});
  dragHit(v,{...box(toolsArt.gridFrame),y:box(toolsArt.gridFrame).y+LINE_DROP},'Grid',gridSpec,()=>scene.grid,n=>{scene.grid=n;changes.field=true;refreshCommon();},{reset:0,follow:true});
- dragHit(v,{x:33.873,y:404.945+LINE_DROP,w:158.755,h:39.689},'Stroke width',lineSpec,()=>parameterValue('stroke'),val=>setParameter('stroke',val),{start:()=>beginParameterChange('stroke'),reset:5,follow:true});
+ dragHit(v,{x:33.873,y:404.945+LINE_DROP,w:158.755,h:39.689},'Stroke width',lineSpec,()=>parameterValue('stroke'),val=>setParameter('stroke',val),{start:()=>beginParameterChange('stroke'),reset:()=>sizesText()?16:5,follow:true});
  dragHit(v,{x:33.615,y:835.626,w:158.755,h:39.689},'Vacuum / bomb strength',forceSpec,()=>brush.strength,val=>{brush.strength=val;refreshCommon();},{reset:5,follow:true});
  const obj=v.art.objectControls;for(const [i,key,label,spec] of [[0,'wallMagnet','Wall magnet',range(-10,10,.1,true)],[1,'anchor','Anchor',forceSpec],[2,'bouncy','Bouncy',forceSpec]]){
   const group=obj.children[i];v.common[key]={bar:createBar(v,group.children[0],group.querySelector('text'),{fill:group.children[1],words:{before:key==='wallMagnet'?'magnet':key,widest:key==='wallMagnet'?'-10.0':'10.0'}}),spec};dragHit(v,box(group.children[0]),label,spec,()=>parameterValue(key),val=>setParameter(key,val),{start:()=>beginParameterChange(key),reset:key==='anchor'?10:0,follow:true});
@@ -136,9 +138,9 @@ function bindCommon(v){
  bindMasterPanel(v);
 }
 
-function refreshCommon(){refreshDrawingSelection();for(const v of Object.values(views)){
+function refreshCommon(){uiUpdates.textPreview?.();refreshDrawingSelection();for(const v of Object.values(views)){
  const c=v.common;refreshKeyOutline(v);refreshToolCells(v);if(!c.stroke)continue;
- const stroke=parameterValue('stroke');setBar(c.stroke,String(stroke),barFraction(lineSpec,stroke));
+ const stroke=parameterValue('stroke'),word=sizesText()?'size':'line';if(c.stroke.words.before!==word){c.stroke.words.before=word;c.stroke.key='';}setBar(c.stroke,String(stroke),barFraction(lineSpec,stroke));
  setBar(c.force,brush.strength.toFixed(1),barFraction(forceSpec,brush.strength));
  setBar(c.grid,String(scene.grid),barFraction(gridSpec,scene.grid));
  for(const key of ['wallMagnet','anchor','bouncy']){const q=c[key];if(q){const n=parameterValue(key);setBar(q.bar,`${key==='wallMagnet'&&n>0?'+':''}${n.toFixed(1)}`,barFraction(q.spec,n));}}

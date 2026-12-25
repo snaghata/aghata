@@ -1,7 +1,7 @@
 import { H, W, clamp } from '../core/constants.js?h=cac072f25f71f353';
-import { ballState } from '../model/balls.js?h=7b3601d915f3b083';
-import { scene } from '../model/scene.js?h=d219b17088bd9ddc';
-import { edgeCompression, edgeContactMap, radius } from './ball-body.js?h=5e594af2a9c963f7';
+import { ballState } from '../model/balls.js?h=609e2b69bb179cd8';
+import { scene } from '../model/scene.js?h=f5fa828e4dc1cbea';
+import { edgeCompression, edgeContactMap, radius } from './ball-body.js?h=7bbda63c5e1120d1';
 
 // Read-only presentation coordinates. The renderer never needs contact objects,
 // springs, pair references or wall velocities. Callers reuse their output objects.

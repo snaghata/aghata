@@ -1,10 +1,11 @@
+import { uiActions } from '../core/bridge.js?h=680d3db0c957a147';
 import { W } from '../core/constants.js?h=cac072f25f71f353';
-import { routeTools } from '../editing/drawing.js?h=d4f18a910281eeeb';
-import { beginFieldGesture, endFieldGesture, moveFieldGesture } from '../editing/field-editor.js?h=d257556576defe67';
-import { editorState } from '../editing/state.js?h=f5a00ade96c986d5';
-import { brush } from '../model/brush.js?h=0e4901824a4e96dc';
-import { scene } from '../model/scene.js?h=d219b17088bd9ddc';
-import { awaken, drawingInputAllowed } from './controls.js?h=4875b6e09e90a9bc';
+import { routeTools } from '../editing/drawing.js?h=d07c23dfaab52e0a';
+import { beginFieldGesture, endFieldGesture, moveFieldGesture } from '../editing/field-editor.js?h=5a03d941580c68d6';
+import { editorState } from '../editing/state.js?h=9a2180734713b99e';
+import { brush } from '../model/brush.js?h=2a9c62c15b909230';
+import { scene } from '../model/scene.js?h=f5fa828e4dc1cbea';
+import { awaken, drawingInputAllowed } from './controls.js?h=814169bd6dd020c0';
 import { world } from './coordinates.js?h=5eb520c557ca7699';
 import { svg } from './svg.js?h=02bc7a6934c5b6a0';
 
@@ -19,16 +20,25 @@ function pickRadius(e,h){
 function bindField(v){
  const f=v.field,h=svg('rect',{x:f.x,y:f.y,width:f.w,height:f.h,class:'hit',role:'application','aria-label':'Drawing field'});v.hits.prepend(h);
  h.addEventListener('pointerdown',e=>{
+  if(brush.tool==='text'){e.preventDefault();textPointer=e.pointerId;return;}
   if(editorState.draft||!drawingInputAllowed(e))return;e.preventDefault();awaken();if(scene.drawBank<0&&!routeTools.includes(brush.tool)&&brush.tool!=='select')return;
   h.setPointerCapture(e.pointerId);beginFieldGesture(world(e),e.pointerId,pickRadius(e,h));
  });
  h.addEventListener('pointermove',e=>{
-  if(!editorState.draft||editorState.draft.id!==e.pointerId||(!editorState.draft.route&&editorState.draft.routeErase===undefined&&!editorState.draft.routeMove&&!editorState.draft.shape&&!editorState.draft.ball&&editorState.draft.bank!==scene.drawBank))return;e.preventDefault();moveFieldGesture(world(e));
+  if(!editorState.draft||editorState.draft.id!==e.pointerId||(!editorState.draft.route&&editorState.draft.routeErase===undefined&&!editorState.draft.routeMove&&!editorState.draft.shape&&!editorState.draft.ball&&editorState.draft.bank!==scene.drawBank))return;e.preventDefault();
+  // Safari may not report the places in between; the stroke then has one per frame.
+  const passed=brush.tool==='pencil'&&editorState.draft.shape?e.getCoalescedEvents?.()||[]:[];
+  moveFieldGesture(world(e),passed.slice(0,-1).map(q=>world(q)));
  });
  const end=e=>{
   if(!editorState.draft||editorState.draft.id!==e.pointerId)return;
   endFieldGesture(e.type==='pointerup'?world(e):null,e.type);
  };
+ // TEXT opens when the tap ends (Safari shows its keyboard only then), also
+ // for a finger: placing text is not drawing.
+ let textPointer=null;
+ h.addEventListener('pointerup',e=>{if(textPointer===e.pointerId){textPointer=null;if(brush.tool==='text')uiActions.openText(world(e));}});
+ h.addEventListener('pointercancel',()=>{textPointer=null;});
  h.addEventListener('pointerup',end);h.addEventListener('pointercancel',end);h.addEventListener('lostpointercapture',end);
 }
 

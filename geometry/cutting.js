@@ -1,6 +1,6 @@
 import { shapePoints } from './deformation.js?h=587ae78c5fa0de7f';
 import { distanceToSegment, segmentOutsideCircle } from './primitives.js?h=d83686ab54ef48a9';
-import { insideBaseShape, rawShapeSegments, shapeSegments } from './strokes.js?h=a18e3dee765ce0a6';
+import { insideBaseShape, rawShapeSegments, shapeSegments } from './strokes.js?h=abf440ebc037a1dc';
 import { reassignJoints } from './joint-frames.js?h=7c11887084f1ccac';
 
 function samePoint(a,b){return a&&b&&Math.hypot(a.x-b.x,a.y-b.y)<.06;}
@@ -15,7 +15,7 @@ function clipWallByBite(shape,center,r){
  }
  flush();if(!changed)return{changed:false,shapes:[shape]};
  if(shape.closed&&runs.length>1&&samePoint(runs.at(-1).at(-1),runs[0][0])){const last=runs.pop();runs[0]=last.concat(runs[0].slice(1));}
- const pieces=runs.filter(points=>points.length>1).map(points=>({...shape,points,closed:false,filled:false,cutouts:undefined,pin:undefined}));
+ const pieces=runs.filter(points=>points.length>1).map(points=>({...shape,points,closed:false,filled:false,cutouts:undefined,pin:undefined,text:undefined}));
  if(shape.pin&&Math.hypot(shape.pin.x-center.x,shape.pin.y-center.y)>r){
   const owner=pieces.find(piece=>piece.points.some((p,i)=>i>0&&(distanceToSegment(shape.pin,piece.points[i-1],p)?.distance??Infinity)<.1));
   if(owner)owner.pin={...shape.pin};

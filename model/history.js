@@ -1,8 +1,8 @@
 import { changes, sceneEvents } from '../core/bridge.js?h=680d3db0c957a147';
 import { clone } from '../core/constants.js?h=cac072f25f71f353';
-import { editorState } from '../editing/state.js?h=f5a00ade96c986d5';
-import { ballState } from './balls.js?h=7b3601d915f3b083';
-import { scene } from './scene.js?h=d219b17088bd9ddc';
+import { editorState } from '../editing/state.js?h=9a2180734713b99e';
+import { ballState } from './balls.js?h=609e2b69bb179cd8';
+import { scene } from './scene.js?h=f5fa828e4dc1cbea';
 
 const historyUndo=[];
 

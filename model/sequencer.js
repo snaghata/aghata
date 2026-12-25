@@ -1,8 +1,8 @@
 import { changes, setTransportRunning } from '../core/bridge.js?h=680d3db0c957a147';
-import { clock, nextGridBeat } from '../core/clock.js?h=f308c7178a31a26e';
+import { clock, nextGridBeat } from '../core/clock.js?h=c7f69338a7e50b35';
 import { seqBeats } from '../core/constants.js?h=cac072f25f71f353';
-import { editorState } from '../editing/state.js?h=f5a00ade96c986d5';
-import { scene } from './scene.js?h=d219b17088bd9ddc';
+import { editorState } from '../editing/state.js?h=9a2180734713b99e';
+import { scene } from './scene.js?h=f5fa828e4dc1cbea';
 
 const sequenceState={
  seq:{running:false,step:1,rate:5,free:true,ms:800,elapsed:0,steps:[{drawing:2,on:true,duration:40},{drawing:2,on:false,duration:0},{drawing:0,on:true,duration:-35},{drawing:4,on:true,duration:0},{drawing:5,on:true,duration:0},{drawing:9,on:true,duration:0},{drawing:1,on:false,duration:5},{drawing:1,on:false,duration:0}]}

@@ -1,8 +1,8 @@
 import { uiUpdates } from '../core/bridge.js?h=680d3db0c957a147';
-import { playPreview, stopPreview } from '../audio/preview.js?h=a56d4d65a8612364';
-import { preferences } from '../model/preferences.js?h=49163d8c1f01b730';
-import { safeName } from '../storage/sound-transfer.js?h=07006f4ebd17bf4c';
-import { saveTheme } from '../storage/preferences.js?h=6633078c8217949c';
+import { playPreview, stopPreview } from '../audio/preview.js?h=203934c8f22f4f51';
+import { preferences } from '../model/preferences.js?h=0aea4a600ef4ce3c';
+import { safeName } from '../storage/sound-transfer.js?h=f591614c3b908005';
+import { saveTheme } from '../storage/preferences.js?h=7a6f949326b115bf';
 
 // Two scrolling boxes used by every sound menu: KAARNAS SOUNDS (made and
 // saved on this device) and SAMULIS SOUNDS (the app's samulis/ folder).

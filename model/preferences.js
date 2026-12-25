@@ -58,6 +58,11 @@ const preferences={
  // SELECTION BOX: 'keep' shows the selection's bounds after selecting,
  // 'drag' shows the rectangle only while dragging it out.
  selectionBox:'keep',
+ // CONTROL DIRECTION: the movement that changes a value, 'vertical' (up
+ // increases) or 'horizontal' (right increases), for round knobs and for
+ // every other number (bars, table cells, the menu's sliders). ui/controls.js.
+ knobDirection:'vertical',
+ sliderDirection:'horizontal',
  paperTexture:true,
  // RANDOM style 1–5 (the numbered button under RANDOM, editing/drawing.js).
  randomStyle:1,

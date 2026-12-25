@@ -1,4 +1,4 @@
-import { brushOf } from '../model/brush.js?h=0e4901824a4e96dc';
+import { brushOf } from '../model/brush.js?h=2a9c62c15b909230';
 import { resample } from './stroke-sampling.js?h=a1053f30121f33c1';
 import { markerPath, markerDraft, flexMarkerLayers, forgetFlexMarker } from './marker-brush.js?h=f9909ee3811244f5';
 import { markerStroke } from './marker-stroke.js?h=b21e9e077d63ba44';
@@ -51,6 +51,8 @@ function brushLayers(shape,points,color,fill,extra={}){
  const kind=brushOf(shape),w=Math.max(.5,shape.stroke),closed=Boolean(shape.closed),seed=shape.brushSeed||1;
  const base={'stroke-linecap':'round','stroke-linejoin':'round',...extra};
  const solid=()=>[{tag:'path',attrs:{d:plainD(points,closed),fill:fill||'none',stroke:color,'stroke-width':w,...base,opacity:1}}];
+ // Letters keep the exact outline of their font: only the fill, no line.
+ if(shape.text&&closed)return [{tag:'path',attrs:{d:plainD(points,true),fill:fill||color,stroke:'none',...extra}}];
  if(kind==='solid'||points.length<2)return solid();
  const layers=[];
  if(fill)layers.push({tag:'path',attrs:{d:plainD(points,true),fill,stroke:'none',...extra}});

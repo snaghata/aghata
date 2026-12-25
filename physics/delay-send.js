@@ -1,6 +1,6 @@
 import { music } from '../core/bridge.js?h=680d3db0c957a147';
-import { overlapsMaterial } from '../geometry/strokes.js?h=a18e3dee765ce0a6';
-import { radius } from './ball-body.js?h=5e594af2a9c963f7';
+import { overlapsMaterial } from '../geometry/strokes.js?h=abf440ebc037a1dc';
+import { radius } from './ball-body.js?h=7bbda63c5e1120d1';
 
 // A ball (hit or playhead) over a drawn DELAY texture opens its channel's
 // delay send; leaving it closes the send. Only changes reach the audio.

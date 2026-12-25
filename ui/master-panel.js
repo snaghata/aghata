@@ -1,5 +1,5 @@
 import { transport, uiActions } from '../core/bridge.js?h=680d3db0c957a147';
-import { makeHit } from './controls.js?h=4875b6e09e90a9bc';
+import { makeHit } from './controls.js?h=814169bd6dd020c0';
 import { removeEchoArtwork } from './layout-map.js?h=5f2aa777d3e4dade';
 import { views } from './session.js?h=2aaf0cef49ae6621';
 import { $, cream, setText, svg } from './svg.js?h=02bc7a6934c5b6a0';
@@ -34,10 +34,14 @@ function fitMessage(text){
  return {size,lines:lines.map((line,i)=>{const cut=i===2||width(line,size)>room;while(line&&width(cut?`${line}…`:line,size)>room)line=line.slice(0,-1);return cut?`${line}…`:line;})};
 }
 
+// With nothing to tell the display names the release that is really running:
+// the one whose main.js this page loaded.
+const VERSION=new URL(document.querySelector('script[type=module][src^="main.js"]')?.src||location.href).searchParams.get('v')||'';
 let message='',timer=0;
 function drawMessage(v){
- const g=v.notification;if(!g)return;g.replaceChildren();if(!message)return;
- const {size,lines}=fitMessage(message),step=size*1.08,top=DISPLAY.y+DISPLAY.h/2-(lines.length-1)*step/2+size*.35;
+ const g=v.notification;if(!g)return;g.replaceChildren();const text=message||VERSION;if(!text)return;
+ g.setAttribute('opacity',message?1:.6);
+ const {size,lines}=fitMessage(text),step=size*1.08,top=DISPLAY.y+DISPLAY.h/2-(lines.length-1)*step/2+size*.35;
  lines.forEach((line,i)=>g.append(svg('text',{x:DISPLAY.x+DISPLAY.w/2,y:top+i*step,'font-size':size,fill:cream,...FONT},line)));
 }
 function show(text){message=text;$('status').textContent=text;for(const v of Object.values(views))drawMessage(v);}

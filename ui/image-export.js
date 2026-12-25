@@ -1,6 +1,6 @@
 import { H, W } from '../core/constants.js?h=cac072f25f71f353';
 import { uiUpdates } from '../core/bridge.js?h=680d3db0c957a147';
-import { preferences } from '../model/preferences.js?h=49163d8c1f01b730';
+import { preferences } from '../model/preferences.js?h=0aea4a600ef4ce3c';
 import { paperLook } from '../render/paper.js?h=6d628d077c81f9bf';
 import { viewState } from './session.js?h=2aaf0cef49ae6621';
 
@@ -21,7 +21,7 @@ function drawingSvg(v){
  for(const node of world.querySelectorAll(LEAVE_OUT))node.remove();
  for(const node of [...world.children])if(node.getAttribute('fill')?.startsWith('url(#grid-'))node.remove();
  const patterns=[...['New_Pattern_2','New_Pattern_3','delay-pattern','mute-pattern'].map(id=>document.getElementById(id))].map(node=>node?.outerHTML||'').join('');
- return resolveVariables(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W*SCALE}" height="${H*SCALE}"><defs>${patterns}</defs>${world.innerHTML}</svg>`);
+ return resolveVariables(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W*SCALE}" height="${H*SCALE}"><defs>${patterns}</defs>${world.innerHTML}${v.overlay?.innerHTML||''}</svg>`);
 }
 
 function loadImage(url){return new Promise((resolve,reject)=>{const image=new Image();image.onload=()=>resolve(image);image.onerror=reject;image.src=url;});}

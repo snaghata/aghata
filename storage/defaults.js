@@ -1,15 +1,16 @@
 import { normalizeDrumKit } from '../audio/drum-kit.js?h=f53f73627fecb76b';
-import { silenceBall } from '../audio/engine.js?h=d3fe72546b87d01a';
+import { silenceBall } from '../audio/engine.js?h=88ebcc54be4c89e4';
 import { normalizeEnvelope } from '../audio/envelope.js?h=7a615115ef94fbcc';
 import { factorySampler, makeSound, sounds } from '../audio/patches.js?h=3fe9c8a8a1a37b76';
 import { updateSamplerSound } from '../audio/sampler.js?h=606b3dcdfc9bfca5';
 import { changes, music } from '../core/bridge.js?h=680d3db0c957a147';
-import { ballAppearance, setBallAppearance } from '../model/ball-appearance.js?h=98de42793a6dc02a';
-import { ballState } from '../model/balls.js?h=7b3601d915f3b083';
+import { ballAppearance, setBallAppearance } from '../model/ball-appearance.js?h=0ff5469020a4ef90';
+import { ballState } from '../model/balls.js?h=609e2b69bb179cd8';
 import { normalizeLoopSettings } from '../model/timing.js?h=9eebb925a2d246d4';
-import { clearPairContacts, constrain } from '../physics/ball-body.js?h=5e594af2a9c963f7';
-import { resetPlayhead, setBallPlayMode } from '../physics/playhead.js?h=87cf66e9491ee83c';
-import { releasePlayheadContacts } from '../physics/playhead-notes.js?h=ba07ca7ac98154f4';
+import { clearPairContacts, constrain } from '../physics/ball-body.js?h=7bbda63c5e1120d1';
+import { currentColors, saveTheme, setColors } from './preferences.js?h=7a6f949326b115bf';
+import { resetPlayhead, setBallPlayMode } from '../physics/playhead.js?h=3e5fef22a7f5df21';
+import { releasePlayheadContacts } from '../physics/playhead-notes.js?h=5df397da5ee2ec47';
 
 // The user's own defaults (Aghata menu, DEFAULTS): settings only, never audio
 // or anything that belongs to one sample or drawing. Used when the app starts
@@ -45,6 +46,7 @@ const collect={
  sampler(){const ball=sourceBall('sample');return {settings:omit(sounds[ball].sampler,SAMPLE_REGION),gate:ballState.balls[ball].settings.gate};},
  synth(){const ball=sourceBall('synth');return {settings:omit(sounds[ball],SOUND_ONLY),gate:ballState.balls[ball].settings.gate};},
  drum(){const kit=sounds[sourceBall('drum')].drum;return {layers:kit.layers,slots:kit.slots.map(slot=>omit(slot,['name','gated',...SAMPLE_REGION]))};},
+ colors:currentColors,
  // The gate is an instrument setting (SAMPLER and SYNTH panels).
  balls(){return ballState.balls.map((ball,i)=>({settings:omit(ball.settings,['gate']),enabled:ball.enabled,playMode:ball.playMode,batMode:ball.batMode,pathMode:ball.pathMode,noteMode:ball.noteMode,appearance:ballAppearance[i]}));}
 };
@@ -97,4 +99,8 @@ function applyDefaults(){
  }
 }
 
-export { applyDefaults, defaultSampler, saveDefaults };
+// Only NEW takes the user's own palette: at start-up the colours last used on
+// this device stay.
+function applyDefaultColors(){const saved=readDefaults().colors;if(saved&&typeof saved==='object'){setColors(saved);saveTheme();}}
+
+export { applyDefaults, applyDefaultColors, defaultSampler, saveDefaults };

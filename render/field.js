@@ -1,17 +1,17 @@
 import { changes } from '../core/bridge.js?h=680d3db0c957a147';
 import { H, W } from '../core/constants.js?h=cac072f25f71f353';
-import { rotationHandle, selectedShapes } from '../editing/selection.js?h=b8d09e1f946dae62';
-import { editorState, gridStep } from '../editing/state.js?h=f5a00ade96c986d5';
+import { rotationHandle, selectedShapes } from '../editing/selection.js?h=218b92acbf94af28';
+import { editorState, gridStep } from '../editing/state.js?h=9a2180734713b99e';
 import { shapePoints } from '../geometry/deformation.js?h=587ae78c5fa0de7f';
 import { routeClosed, routePoints } from '../geometry/routes.js?h=acde7b73df32be02';
-import { pointBounds, shapeHasFill, wrapOffsets } from '../geometry/strokes.js?h=a18e3dee765ce0a6';
-import { ballState } from '../model/balls.js?h=7b3601d915f3b083';
+import { pointBounds, shapeHasFill, wrapOffsets } from '../geometry/strokes.js?h=abf440ebc037a1dc';
+import { ballState } from '../model/balls.js?h=609e2b69bb179cd8';
 import { jointAnchor } from '../geometry/joint-frames.js?h=7c11887084f1ccac';
-import { noteColor } from '../model/colors.js?h=b6384cc1aa90a363';
-import { brush } from '../model/brush.js?h=0e4901824a4e96dc';
-import { preferences } from '../model/preferences.js?h=49163d8c1f01b730';
-import { currentShapes, scene } from '../model/scene.js?h=d219b17088bd9ddc';
-import { cachedBrushLayers, draftLayers } from './brushes.js?h=8c7a1ac890773614';
+import { noteColor } from '../model/colors.js?h=9b62c3a22d83895b';
+import { brush } from '../model/brush.js?h=2a9c62c15b909230';
+import { preferences } from '../model/preferences.js?h=0aea4a600ef4ce3c';
+import { currentShapes, scene, isOverlay } from '../model/scene.js?h=f5fa828e4dc1cbea';
+import { cachedBrushLayers, draftLayers } from './brushes.js?h=8d177d8be4b6292d';
 import { svg } from '../ui/svg.js?h=02bc7a6934c5b6a0';
 
 // DELAY: black blue-noise dither (work/make-blue-noise.cjs, inlined so it
@@ -138,7 +138,7 @@ function renderShapes(v){
  // DELAY texture lies under every other element.
  const shapes=currentShapes();
  for(const delay of [true,false])for(const shape of shapes){
-  if((shape.material==='delay')!==delay)continue;
+  if((shape.material==='delay')!==delay||isOverlay(shape))continue;
   const selected=editorState.selection.has(shape);
   for(const offset of wrapOffsets(scene.warp?pointBounds([shape],true):null)){
    for(const desc of drawingDescs(v,shape,offset,selected))place(v,desc);
@@ -146,8 +146,8 @@ function renderShapes(v){
   }
  }
  if(preferences.showPins)renderJoints(v);
- for(const [index,ball] of ballState.balls.entries()){
-  if(ball.playMode!=='playhead'||!ball.pathsVisible)continue;
+ if(scene.routesVisible)for(const [index,ball] of ballState.balls.entries()){
+  if(ball.playMode!=='playhead')continue;
   for(const path of ball.paths)renderPlayheadPath(v,path,ball,index===ballState.selectedBall);
  }
  if(editorState.draft?.route)renderPlayheadPath(v,editorState.draft.route,ballState.balls[editorState.draft.routeBall],true);
@@ -166,7 +166,15 @@ function renderShapes(v){
  }
  if(editorState.draft?.marquee)place(v,selectionRectDesc(editorState.draft.marquee,true));
  while(v.world.children.length>cursor)v.world.lastElementChild.remove();
+ renderOverlay(v,shapes);
  changes.field=false;
+}
+
+// Text on top has its own layer above the balls and the turtle.
+function renderOverlay(v,shapes){
+ if(!v.overlay)return;cursor=0;const layer={mode:v.mode,world:v.overlay};
+ for(const shape of shapes)if(isOverlay(shape))for(const offset of wrapOffsets(scene.warp?pointBounds([shape],true):null))for(const desc of drawingDescs(layer,shape,offset,editorState.selection.has(shape)))place(layer,desc);
+ while(v.overlay.children.length>cursor)v.overlay.lastElementChild.remove();
 }
 
 function renderPin(v,pin,offset){

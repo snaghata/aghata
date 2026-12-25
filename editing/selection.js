@@ -1,12 +1,12 @@
 import { changes, uiUpdates } from '../core/bridge.js?h=680d3db0c957a147';
 import { H, W, clamp, clone } from '../core/constants.js?h=cac072f25f71f353';
-import { editorState, gridStep } from './state.js?h=f5a00ade96c986d5';
+import { editorState, gridStep } from './state.js?h=9a2180734713b99e';
 import { selectionRect } from '../geometry/primitives.js?h=d83686ab54ef48a9';
 import { jointConnected, rebaseJoints, remapJointIds } from '../geometry/joint-frames.js?h=7c11887084f1ccac';
-import { insideShape, pointBounds, shapeContact, shapeHasFill, shapeIntersectsRect, transformShapes, wrapOffsets, wrapWall } from '../geometry/strokes.js?h=a18e3dee765ce0a6';
-import { brush } from '../model/brush.js?h=0e4901824a4e96dc';
-import { rememberDrawing } from '../model/history.js?h=379fe9bc529e3934';
-import { currentShapes, scene } from '../model/scene.js?h=d219b17088bd9ddc';
+import { insideShape, pointBounds, shapeContact, shapeHasFill, shapeIntersectsRect, transformShapes, wrapOffsets, wrapWall } from '../geometry/strokes.js?h=abf440ebc037a1dc';
+import { brush } from '../model/brush.js?h=2a9c62c15b909230';
+import { rememberDrawing } from '../model/history.js?h=e4c4b96dca2cff9c';
+import { currentShapes, scene, isOverlay } from '../model/scene.js?h=f5fa828e4dc1cbea';
 
 function selectedShapes(){return currentShapes().filter(shape=>editorState.selection.has(shape));}
 
@@ -15,7 +15,9 @@ function loadSelectionControls(){uiUpdates.common();}
 
 function closestShape(p,tolerance=65,shapes=currentShapes()){
  let best=-1,min=tolerance;
- for(let i=shapes.length-1;i>=0;i--){const shape=shapes[i];if(shapeHasFill(shape)&&wrapOffsets(scene.warp?pointBounds([shape]):null).some(offset=>insideShape({x:p.x-offset.x,y:p.y-offset.y},shape)))return i;
+ // Text on top lies above everything else, whenever it was written.
+ const order=shapes.map((_,i)=>i);if(shapes.some(isOverlay))order.sort((a,b)=>isOverlay(shapes[a])-isOverlay(shapes[b])||a-b);
+ for(const i of order.reverse()){const shape=shapes[i];if(shapeHasFill(shape)&&wrapOffsets(scene.warp?pointBounds([shape]):null).some(offset=>insideShape({x:p.x-offset.x,y:p.y-offset.y},shape)))return i;
   const hit=shapeContact(p,shape,min);if(hit){const distance=Math.max(0,hit.distance-shape.stroke/2);if(distance<min){best=i;min=distance;}}
  }
  return best;

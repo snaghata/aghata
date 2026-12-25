@@ -1,18 +1,18 @@
-import { changes, uiUpdates } from '../core/bridge.js?h=680d3db0c957a147';
+import { changes, uiActions, uiUpdates } from '../core/bridge.js?h=680d3db0c957a147';
 import { H, W } from '../core/constants.js?h=cac072f25f71f353';
-import { closestShape, selectedShapes } from './selection.js?h=b8d09e1f946dae62';
-import { editorState, snapDrawingPoint } from './state.js?h=f5a00ade96c986d5';
-import { clipWallByBite, eraseFilled } from '../geometry/cutting.js?h=6c4398ab5e312302';
+import { closestShape, selectedShapes } from './selection.js?h=218b92acbf94af28';
+import { editorState, snapDrawingPoint } from './state.js?h=9a2180734713b99e';
+import { clipWallByBite, eraseFilled } from '../geometry/cutting.js?h=8c392e7d1bbe14c6';
 import { distanceToSegment } from '../geometry/primitives.js?h=d83686ab54ef48a9';
-import { insideShape, shapeContact, shapeHasFill, solidWall, wrappedDelta } from '../geometry/strokes.js?h=a18e3dee765ce0a6';
-import { ballState } from '../model/balls.js?h=7b3601d915f3b083';
-import { BRUSH_LABELS, brush, brushOf, makeShape, newBrushSeed, nextBrush } from '../model/brush.js?h=0e4901824a4e96dc';
-import { rememberDrawing } from '../model/history.js?h=379fe9bc529e3934';
-import { currentShapes, scene } from '../model/scene.js?h=d219b17088bd9ddc';
-import { preferences } from '../model/preferences.js?h=49163d8c1f01b730';
-import { radius } from '../physics/ball-body.js?h=5e594af2a9c963f7';
-import { createJoint, jointNear, removeJoint } from '../physics/joints.js?h=4b289475a6e311f2';
-import { pinDrawnShape, unpinDrawnShape } from '../physics/wall-motion.js?h=131ba21c6298e19c';
+import { insideShape, shapeContact, shapeHasFill, solidWall, wrappedDelta } from '../geometry/strokes.js?h=abf440ebc037a1dc';
+import { ballState } from '../model/balls.js?h=609e2b69bb179cd8';
+import { BRUSH_LABELS, brush, brushOf, makeShape, newBrushSeed, nextBrush } from '../model/brush.js?h=2a9c62c15b909230';
+import { rememberDrawing } from '../model/history.js?h=e4c4b96dca2cff9c';
+import { currentShapes, isOverlay, scene } from '../model/scene.js?h=f5fa828e4dc1cbea';
+import { preferences } from '../model/preferences.js?h=0aea4a600ef4ce3c';
+import { radius } from '../physics/ball-body.js?h=7bbda63c5e1120d1';
+import { createJoint, jointNear, removeJoint } from '../physics/joints.js?h=5a797aa345703cf2';
+import { pinDrawnShape, unpinDrawnShape } from '../physics/wall-motion.js?h=9e0be9c209f26965';
 
 function randomBetween(min,max){return min+Math.random()*(max-min);}
 
@@ -124,8 +124,9 @@ const drawingTools=['pencil','pencilFill','line','rectangle','ellipse','polygon'
 const routeTools=['playheadPath','playheadEraser'];
 
 function selectTool(t){
+ uiActions.leaveText?.(t);
  brush.tool=t;changes.field=true;
- if(drawingTools.includes(t)||routeTools.includes(t)||t==='pin'){editorState.selection.clear();changes.field=true;uiUpdates.common();}
+ if(drawingTools.includes(t)||routeTools.includes(t)||t==='pin'||t==='text'){editorState.selection.clear();changes.field=true;uiUpdates.common();}
  uiUpdates.tools();
 }
 
@@ -162,7 +163,7 @@ function updateDraft(p){const d=editorState.draft,s=d.shape;if(!s)return;p=snapD
 // each); where two or more objects overlap it joins all of them with a joint
 // that moves with them. Tapping an existing pin or joint removes it.
 function pinAt(point){
- const shapes=currentShapes().filter(shape=>shape.material!=='poop');
+ const shapes=currentShapes().filter(shape=>shape.material!=='poop'&&!isOverlay(shape));
  const joint=jointNear(shapes,point,17);
  if(joint){rememberDrawing();removeJoint(joint);changes.field=true;uiUpdates.status('joint removed');return;}
  const pinned=shapes.find(shape=>shape.pin&&Math.hypot(wrappedDelta(point.x-shape.pin.x,W),wrappedDelta(point.y-shape.pin.y,H))<=17);
@@ -205,7 +206,7 @@ function cycleBrush(){
  const shapes=selectedShapes(),current=shapes.length?brushOf(shapes[0]):brushOf({brush:brush.brushStyle});
  const next=nextBrush(current);
  brush.brushStyle=next;
- if(shapes.length){rememberDrawing();for(const shape of shapes){shape.brush=next;shape.brushSeed||=newBrushSeed();}changes.field=true;}
+ if(shapes.length){rememberDrawing();for(const shape of shapes){if(shape.text)continue;shape.brush=next;shape.brushSeed||=newBrushSeed();}changes.field=true;}
  uiUpdates.tools();uiUpdates.status(`brush ${BRUSH_LABELS[next]}`);return next;
 }
 

@@ -2,7 +2,7 @@ import { readInstrument } from '../audio/patches.js?h=3fe9c8a8a1a37b76';
 import { samplerRegion } from '../audio/sample-region.js?h=e1e26a0cb5fa6125';
 import { audioTelemetry } from '../core/bridge.js?h=680d3db0c957a147';
 import { clamp } from '../core/constants.js?h=cac072f25f71f353';
-import { ballState } from '../model/balls.js?h=7b3601d915f3b083';
+import { ballState } from '../model/balls.js?h=609e2b69bb179cd8';
 import { sampleViewports } from '../ui/session.js?h=2aaf0cef49ae6621';
 import { svg } from '../ui/svg.js?h=02bc7a6934c5b6a0';
 

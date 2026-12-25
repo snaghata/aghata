@@ -1,19 +1,23 @@
 import { uiActions, uiUpdates } from '../core/bridge.js?h=680d3db0c957a147';
 import { clamp } from '../core/constants.js?h=cac072f25f71f353';
-import { routeTools } from '../editing/drawing.js?h=d4f18a910281eeeb';
-import { changeBall, toggleBall } from '../model/ball-controls.js?h=e5c38e64b59e0305';
-import { ballState, defaultProp } from '../model/balls.js?h=7b3601d915f3b083';
+import { setRoutesVisible } from '../editing/route-editor.js?h=74b9770bdd860d92';
+import { routeTools } from '../editing/drawing.js?h=d07c23dfaab52e0a';
+import { HIT_GHOSTS, changeBall, hitGhost, setHitGhost, toggleBall } from '../model/ball-controls.js?h=19f9732d3c6262d8';
+import { ballAppearance } from '../model/ball-appearance.js?h=0ff5469020a4ef90';
+import { ballState, defaultProp } from '../model/balls.js?h=609e2b69bb179cd8';
 import { HIT_SIZE_STEPS, displayedHitSize, physicalHitSize } from '../model/ball-size.js?h=627060de06989935';
-import { brush } from '../model/brush.js?h=0e4901824a4e96dc';
-import { scene } from '../model/scene.js?h=d219b17088bd9ddc';
+import { brush } from '../model/brush.js?h=2a9c62c15b909230';
+import { scene } from '../model/scene.js?h=f5fa828e4dc1cbea';
 import { defaultLoopValue, loopChoices, loopLabel, nearestLoopValue, secondsLabel } from '../model/timing.js?h=9eebb925a2d246d4';
-import { setBatMode } from '../physics/bat.js?h=79958b463ccf9c29';
-import { routeCycle, setBallPlayMode, setPlayheadDirection, setPlayheadPathMode } from '../physics/playhead.js?h=87cf66e9491ee83c';
-import { setPlayheadNoteMode } from '../physics/playhead-notes.js?h=ba07ca7ac98154f4';
-import { dragHit, makeHit, range } from './controls.js?h=4875b6e09e90a9bc';
+import { setBatMode } from '../physics/bat.js?h=55895831d5e653f4';
+import { meanTraversal, setBallPlayMode, setPlayheadDirection, setPlayheadPathMode } from '../physics/playhead.js?h=3e5fef22a7f5df21';
+import { setPlayheadNoteMode } from '../physics/playhead-notes.js?h=5df397da5ee2ec47';
+import { ballPicture } from '../render/ball-icons.js?h=b4dd48ba21c43b64';
+import { stillBox } from '../render/ball-sprites.js?h=babda858a68a8078';
+import { dragHit, makeHit, range } from './controls.js?h=814169bd6dd020c0';
 import { views } from './session.js?h=2aaf0cef49ae6621';
 import { cream, setText, svg } from './svg.js?h=02bc7a6934c5b6a0';
-import { keyboard, toggleKeyboard } from './finger-keyboard.js?h=90ae9862cef03a0a';
+import { keyboard, toggleKeyboard } from './finger-keyboard.js?h=da019d430e010e75';
 
 // Columns of the table, left to right (after the ball icon column). The
 // same loop column is the Position Looper interval of a hit ball and the
@@ -58,7 +62,7 @@ function cellText(ball,field){
   case 'octave':return signed(s.octave);
   case 'speed':return String(Math.round(s.speed));
   case 'size':return String(playhead?Math.round(s.headSize):displayedHitSize(s.size));
-  case 'ghost':return playhead?(ball.batMode==='off'?'ghost':ball.batMode):(s.ghost?'ON':'OFF');
+  case 'ghost':return playhead?(ball.batMode==='off'?'ghost':ball.batMode):{off:'OFF',on:'ON','ghost+':'ghost+'}[hitGhost(s)];
   case 'magnet':return `${s.magnet>0?'+':''}${s.magnet.toFixed(1)}`;
   case 'bouncy':return playhead?'':s.bouncy.toFixed(1);
   case 'dir':return playhead?routeModes[Math.max(0,routeModeIndex(ball))][2]:'';
@@ -78,48 +82,48 @@ function bindBallModeControl(v,b,index){
  return h;
 }
 
-// MODE (right of ALL): switches the selected ball between hit and playhead.
+// MODE (right of ALL): switches the selected ball between hit and playhead;
+// with ALL every ball that was of the same type as the selected one.
 function toggleSelectedPlayMode(){
- const index=ballState.selectedBall,mode=ballState.balls[index].playMode==='playhead'?'hit':'playhead';
- setBallPlayMode(index,mode);if(mode==='hit'&&routeTools.includes(brush.tool))uiActions.selectTool('pencil');
- uiUpdates.all();uiUpdates.status(`ball ${index+1} ${mode}`);
+ const index=ballState.selectedBall,mode=ballState.balls[index].playMode==='playhead'?'hit':'playhead',targets=editTargets(index);
+ for(const i of targets)setBallPlayMode(i,mode);if(mode==='hit'&&routeTools.includes(brush.tool))uiActions.selectTool('pencil');
+ uiUpdates.all();uiUpdates.status(targets.length>1?`balls ${targets.map(i=>i+1).join(', ')} ${mode}`:`ball ${index+1} ${mode}`);
 }
 
-// Same look as the playhead tools' SYNC / FREE button (ink outline, ink
-// text, selected-tool fill when on), long enough for "playhead".
-function bindModeButton(v){
- const b={x:1182,y:1307.6,w:140,h:39.39};
- const g=svg('g',{'pointer-events':'none'});
+// The buttons above the table: the look of the playhead tools' SYNC / FREE
+// button (ink outline, ink text, selected-tool fill when on).
+function topButton(v,x,w,label,name,action){
+ const b={x,y:1307.6,w,h:39.39},g=svg('g',{'pointer-events':'none'});
  const fill=svg('rect',{x:b.x+1,y:b.y+1,width:b.w-2,height:b.h-2,fill:'none'});
  const frame=svg('rect',{x:b.x,y:b.y,width:b.w,height:b.h,fill:'none',stroke:'var(--app-ink)','stroke-linecap':'round','stroke-linejoin':'bevel','stroke-width':2});
- const text=svg('text',{x:b.x+b.w/2,y:b.y+b.h/2+9,fill:'var(--app-ink)','font-family':'Arial-BoldItalicMT, Arial','font-size':24.955,'font-style':'italic','font-weight':700,'text-anchor':'middle'});
+ const text=svg('text',{x:b.x+b.w/2,y:b.y+b.h/2+9,fill:'var(--app-ink)','font-family':'Arial-BoldItalicMT, Arial','font-size':24.955,'font-style':'italic','font-weight':700,'text-anchor':'middle'},label);
  g.append(fill,frame,text);v.dynamic.append(g);
- const target=makeHit(v,b,'Play mode of the selected ball (hit / playhead)',toggleSelectedPlayMode);
- v.modeButton={fill,text,target};
+ return {fill,text,target:makeHit(v,b,name,action)};
 }
 
-// KEYBOARD: the same size as MODE, centred between MODE and the Position
-// Looper; it opens the finger keyboard (which has its own close button).
-function bindKeyboardButton(v){
- const b={x:1476,y:1307.6,w:140,h:39.39};
- const g=svg('g',{'pointer-events':'none'});
- const fill=svg('rect',{x:b.x+1,y:b.y+1,width:b.w-2,height:b.h-2,fill:'none'});
- const frame=svg('rect',{x:b.x,y:b.y,width:b.w,height:b.h,fill:'none',stroke:'var(--app-ink)','stroke-linecap':'round','stroke-linejoin':'bevel','stroke-width':2});
- const text=svg('text',{x:b.x+b.w/2,y:b.y+b.h/2+9,fill:'var(--app-ink)','font-family':'Arial-BoldItalicMT, Arial','font-size':24.955,'font-style':'italic','font-weight':700,'text-anchor':'middle'},'keyboard');
- g.append(fill,frame,text);v.dynamic.append(g);
- const target=makeHit(v,b,'Keyboard',()=>{toggleKeyboard();refreshKeyboardButton(v);});
- v.keyboardButton={fill,text,target};
+function lightButton(button,on){button.fill.setAttribute('fill',on?'var(--selected-tool)':'none');button.target.setAttribute('aria-pressed',String(on));}
+
+// HIDE ROUTES hides the routes of every playhead; they keep playing. A route
+// pencil or eraser needs to see them, so hiding puts it away.
+function toggleRoutes(){
+ setRoutesVisible(!scene.routesVisible);if(!scene.routesVisible&&routeTools.includes(brush.tool))uiActions.selectTool('pencil');
+ uiUpdates.table();uiUpdates.status(scene.routesVisible?'routes visible':'routes hidden');
 }
 
-function refreshKeyboardButton(v){
- const k=v.keyboardButton;if(!k)return;
- k.fill.setAttribute('fill',keyboard.open?'var(--selected-tool)':'none');k.target.setAttribute('aria-pressed',String(keyboard.open));
+// MODE and HIDE ROUTES side by side; KEYBOARD, which opens the finger
+// keyboard (it has its own close button), centred between them and the
+// Position Looper.
+function bindTopButtons(v){
+ v.modeButton=topButton(v,1182,140,'','Play mode of the selected ball (hit / playhead)',toggleSelectedPlayMode);
+ v.routesButton=topButton(v,1334,166,'hide routes','Hide routes',toggleRoutes);
+ v.keyboardButton=topButton(v,1565,140,'keyboard','Keyboard',()=>{toggleKeyboard();refreshKeyboardButton(v);});
 }
+
+function refreshKeyboardButton(v){if(v.keyboardButton)lightButton(v.keyboardButton,keyboard.open);}
 
 function refreshModeButton(v){
- const m=v.modeButton;if(!m)return;const playhead=ballState.balls[ballState.selectedBall].playMode==='playhead';
- setText(m.text,playhead?'playhead':'hit');m.fill.setAttribute('fill',playhead?'var(--selected-tool)':'none');
- m.target.setAttribute('aria-pressed',String(playhead));
+ if(!v.modeButton)return;const playhead=ballState.balls[ballState.selectedBall].playMode==='playhead';
+ setText(v.modeButton.text,playhead?'playhead':'hit');lightButton(v.modeButton,playhead);lightButton(v.routesButton,!scene.routesVisible);
 }
 
 // ALL: an edit applies to every ball of the same type as the edited one.
@@ -135,17 +139,38 @@ function eachTarget(index,action){for(const i of editTargets(index))action(ballS
 function setPlayheadSync(index,sync){
  eachTarget(index,ball=>{
   if(ball.playMode!=='playhead'||ball.settings.sync===sync)return;
-  // Start from the musical length closest to the current traversal time.
-  if(sync){const cycle=routeCycle(ball),speed=ball.settings.speed*2;if(cycle>0&&speed>0)ball.settings.loopValue=nearestLoopValue(cycle/speed,scene.tempo);}
+  // Start from the musical length closest to a route's current time.
+  if(sync){const length=meanTraversal(ball),speed=ball.settings.speed*2;if(length>0&&speed>0)ball.settings.loopValue=nearestLoopValue(length/speed,scene.tempo);}
   ball.settings.sync=sync;
  });
+}
+
+// A ball's icon looks like the ball on the field: the flat circle (hit) or
+// square (playhead) in its colour, or the picture of its BALL APPEARANCE, for
+// a playhead with the bar behind it.
+function createBallIcon(circle,square,cx,cy,r){
+ const picture=svg('g',{'pointer-events':'none',visibility:'hidden'}),bar=svg('line',{x1:cx,x2:cx,y1:cy-r*1.25,y2:cy+r*1.25,'stroke-width':r*.2,'stroke-linecap':'round'}),image=svg('image');
+ picture.append(bar,image);return {circle,square,picture,bar,image,cx,cy,r,shown:null};
+}
+function refreshBallIcon(icon,ball,fill){
+ const playhead=ball?.playMode==='playhead',name=ball?ballAppearance[ballState.balls.indexOf(ball)]:'default',picture=ball&&ballPicture(name,ball.color),key=ball?`${playhead}|${fill}|${ball.enabled}|${picture?name+ball.color:''}`:'';
+ if(icon.shown===key)return;icon.shown=key;
+ icon.circle.setAttribute('visibility',ball&&!picture&&!playhead?'visible':'hidden');icon.square.setAttribute('visibility',ball&&!picture&&playhead?'visible':'hidden');
+ icon.picture.setAttribute('visibility',picture?'visible':'hidden');
+ // The row's number stays readable over a pale ball.
+ if(icon.number)icon.number.setAttribute('class',picture?'icon-number':'');
+ if(ball){icon.circle.setAttribute('fill',fill);icon.square.setAttribute('fill',fill);}
+ if(!picture)return;
+ // With a stem or a loop the ball is smaller and lower, so all of it fits.
+ const {x,y,size}=stillBox(name),tall=size>2,scale=icon.r*(tall?.74:1),down=tall?icon.r*.36:0;
+ for(const [key,value] of Object.entries({x:icon.cx+x*scale,y:icon.cy+down+y*scale,width:size*scale,height:size*scale,href:picture}))icon.image.setAttribute(key,value);
+ icon.bar.setAttribute('stroke',fill);icon.bar.style.display=playhead?'':'none';icon.picture.setAttribute('opacity',ball.enabled?1:.35);
 }
 
 function refreshAllIcon(v){
  const balls=ballState.balls.filter(ball=>ball.enabled),shown=balls.length?balls:ballState.balls;
  v.allShapes.forEach((shape,i)=>{
-  const ball=shown[i];shape.circle.setAttribute('visibility',ball&&ball.playMode!=='playhead'?'visible':'hidden');shape.square.setAttribute('visibility',ball?.playMode==='playhead'?'visible':'hidden');
-  if(ball){shape.circle.setAttribute('fill',ball.color);shape.square.setAttribute('fill',ball.color);}
+  refreshBallIcon(shape,shown[i],shown[i]?.color);
  });
  v.allText.setAttribute('fill',ballState.groupEdit?'#ff8cee':cream);v.allShadow.setAttribute('fill',ballState.groupEdit?cream:'#222');
  v.allHit.setAttribute('aria-pressed',String(Boolean(ballState.groupEdit)));
@@ -156,10 +181,9 @@ function refreshTable(){
  refreshModeButton(v);refreshKeyboardButton(v);
  v.tableRows.forEach((row,i)=>{
   const ball=ballState.balls[i],playhead=ball.playMode==='playhead',fill=ball.enabled?ball.color:'var(--app-master)';
-  row.circle.setAttribute('fill',fill);row.square.setAttribute('fill',fill);
-  row.circle.setAttribute('visibility',playhead?'hidden':'visible');row.square.setAttribute('visibility',playhead?'visible':'hidden');
+  refreshBallIcon(row.icon,ball,fill);
   for(const field of tableFields){
-   const cell=row.cells[field],text=cellText(ball,field);setText(cell.text,text);
+   const cell=row.cells[field],text=cellText(ball,field);setText(cell.text,text);if(field==='ghost')cell.text.setAttribute('font-size',text==='ghost+'?22:26);
    let opacity=1;
    if(field==='speed'&&playhead&&ball.settings.sync)opacity=.35;
    if(field==='loop'&&!playhead&&!(ball.settings.loopEnabled&&scene.looper.running))opacity=ball.settings.loopEnabled?.75:.4;
@@ -175,12 +199,11 @@ function refreshTable(){
  refreshAllIcon(v);
  const ball=ballState.balls[ballState.selectedBall],active=ball.playMode==='playhead';
  for(const [name,control] of Object.entries(v.playheadButtons||{})){
-  const on=name==='path'?brush.tool==='playheadPath':name==='eraser'?brush.tool==='playheadEraser':name==='sync'?ball.settings.sync:name==='view'?false:false;
+  const on=name==='path'?brush.tool==='playheadPath':name==='eraser'?brush.tool==='playheadEraser':name==='sync'&&ball.settings.sync;
   control.rect.setAttribute('fill',active&&on?'var(--selected-tool)':'none');for(const node of control.art)node.setAttribute('opacity',active?1:.35);
-  if(name==='view')setText(control.text,ball.pathsVisible?'hide':'view');
   if(name==='sync')setText(control.text,ball.settings.sync?'sync':'free');
   control.target.setAttribute('aria-disabled',String(!active));
-  if(['path','eraser','view','sync'].includes(name))control.target.setAttribute('aria-pressed',String(active&&(on||(name==='view'&&ball.pathsVisible))));
+  if(name!=='clear')control.target.setAttribute('aria-pressed',String(active&&on));
  }
 }
 
@@ -214,7 +237,8 @@ function bindBallTable(v){
   const y=top+i*height,cx=Number(circleArt.getAttribute('cx')),cy=y+height/2;
   const circle=circleArt.cloneNode(true);circle.style.display='';circle.setAttribute('cy',cy);
   const square=squareArt.cloneNode(true);square.style.display='';square.setAttribute('y',cy-Number(squareArt.getAttribute('height'))/2);square.setAttribute('x',cx-Number(squareArt.getAttribute('width'))/2);
-  iconLayer.append(circle,square);
+  const icon=createBallIcon(circle,square,Number(circleArt.getAttribute('cx')),cy,Number(circleArt.getAttribute('r')||circleArt.getAttribute('rx')));iconLayer.append(circle,square,icon.picture);
+  icon.number=[...icons.children].find(n=>n.tagName==='text'&&n.textContent.trim()===String(i+1));
   v.ballToggles.push(bindBallModeControl(v,{x:left,y,w:edges[1]-left,h:height},i));
   const group=svg('g',{'pointer-events':'none'});v.dynamic.append(group);
   const octave=svg('g');for(const [box,label,template,x] of [[minusBox,'-',templates.minus,0],[plusBox,'+',templates.plus,1]]){const b=box.cloneNode(true),inset=4;b.style.display='';const colour=box.getAttribute('fill');b.setAttribute('fill','none');b.setAttribute('stroke',colour);b.setAttribute('stroke-width',3);b.setAttribute('x',Number(box.getAttribute('x'))+inset);b.setAttribute('width',Number(box.getAttribute('width'))-inset*2);b.setAttribute('y',y+.25+inset);b.setAttribute('height',height-.5-inset*2);boxLayer.append(b);const bx=Number(box.getAttribute('x'))+Number(box.getAttribute('width'))/2;octave.append(tableText(template,bx,y+48,label));}
@@ -230,7 +254,7 @@ function bindBallTable(v){
     hit(x+w-53,y,53,height,`Ball ${i+1} octave up`,()=>setField(i,'octave',clamp(ball().settings.octave+1,-3,3)));
     dragHit(v,{x:x+55,y,w:w-108,h:height},name,tableSpecs.octave,()=>ball().settings.octave,n=>setField(i,'octave',n),{reset:defaultProp.octave});
     target.append(...[...v.hits.children].slice(before));
-   }else if(key==='ghost')target=hit(x,y,w,height,name,()=>{const b=ball();if(b.playMode==='playhead'){const next=batModes[(batModes.indexOf(b.batMode)+1)%batModes.length];eachTarget(i,t=>setBatMode(t,next));}else setField(i,'ghost',!b.settings.ghost);});
+   }else if(key==='ghost')target=hit(x,y,w,height,name,()=>{const b=ball();if(b.playMode==='playhead'){const next=batModes[(batModes.indexOf(b.batMode)+1)%batModes.length];eachTarget(i,t=>setBatMode(t,next));}else{const next=HIT_GHOSTS[(HIT_GHOSTS.indexOf(hitGhost(b.settings))+1)%HIT_GHOSTS.length];for(const t of editTargets(i))setHitGhost(t+1,next);uiUpdates.status(next==='ghost+'?'ghost+: plays what it passes':`ghost ${next}`);}});
    else if(key==='dir')target=hit(x,y,w,height,name,()=>{const [mode,direction]=routeModes[(routeModeIndex(ball())+1)%routeModes.length];eachTarget(i,t=>{if(t.playMode!=='playhead')return;setPlayheadPathMode(t,mode);setPlayheadDirection(t,direction);});});
    else if(key==='action')target=hit(x,y,w,height,name,()=>{const mode=ball().noteMode==='trigger'?'gate':'trigger';eachTarget(i,t=>{if(t.playMode==='playhead')setPlayheadNoteMode(t,mode);});});
    else if(key==='loop'){
@@ -259,7 +283,7 @@ function bindBallTable(v){
    }
    cells[key]={text,hit:target};
   }
-  v.tableRows.push({circle,square,octave,cells});
+  v.tableRows.push({icon,octave,cells});
  }
  // ALL: overlapping shapes in the balls' own colours (circle = hit ball,
  // square = playhead) drawn under the artwork's ALL lettering.
@@ -268,13 +292,14 @@ function bindBallTable(v){
  v.allShapes=ellipses.map(e=>{
   e.style.display='none';const cx=Number(e.getAttribute('cx')),cy=Number(e.getAttribute('cy')),r=Number(e.getAttribute('rx'));
   const circle=e.cloneNode(true);circle.style.display='';const square=svg('rect',{x:cx-r*.9,y:cy-r*.9,width:r*1.8,height:r*1.8});
-  all.insertBefore(circle,shadow);all.insertBefore(square,shadow);return {circle,square};
+  const icon=createBallIcon(circle,square,cx,cy,r);
+  for(const node of [circle,square,icon.picture])all.insertBefore(node,shadow);return icon;
  });
  // Drawn in ball order with the first ball on top.
  v.allShapes.reverse();
  // Artwork bounds of the ALL icon (the view is hidden while binding).
  const allBox={x:1077.536,y:1272.232,width:90.902,height:109.626};v.allHit=hit(allBox.x,allBox.y,allBox.width,allBox.height,'ALL (edit all balls of the same type)',()=>{ballState.groupEdit=!ballState.groupEdit;uiUpdates.table();uiUpdates.status(ballState.groupEdit?'ALL on':'ALL off');});
- bindModeButton(v);bindKeyboardButton(v);
+ bindTopButtons(v);
 }
 
 export { tableFields, tableSpecs, cellText, setPlayheadSync, editTargets, bindBallModeControl, refreshTable, bindBallTable, toggleSelectedPlayMode };

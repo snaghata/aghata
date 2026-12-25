@@ -1,4 +1,4 @@
-import { encodeValue } from './controls.js?h=4875b6e09e90a9bc';
+import { encodeValue } from './controls.js?h=814169bd6dd020c0';
 import { cream, setText, svg } from './svg.js?h=02bc7a6934c5b6a0';
 
 // The one look of every bar-style slider: a fill inside the frame, the label

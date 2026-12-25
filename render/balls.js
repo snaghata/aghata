@@ -1,16 +1,16 @@
 import { H, W, clamp, palette } from '../core/constants.js?h=cac072f25f71f353';
-import { wrapOffsets } from '../geometry/strokes.js?h=a18e3dee765ce0a6';
-import { scene } from '../model/scene.js?h=d219b17088bd9ddc';
+import { wrapOffsets } from '../geometry/strokes.js?h=abf440ebc037a1dc';
+import { scene } from '../model/scene.js?h=f5fa828e4dc1cbea';
 import { changes } from '../core/bridge.js?h=680d3db0c957a147';
-import { readFlash } from '../model/collision-flash.js?h=1b192190b9e313bc';
-import { preferences } from '../model/preferences.js?h=49163d8c1f01b730';
-import { ballAppearance } from '../model/ball-appearance.js?h=98de42793a6dc02a';
-import { readBallVisual, readBallColor, readBoundaryContact, readDrawnContact, readPairContact } from '../physics/visual-state.js?h=30e374921225b406';
+import { readFlash } from '../model/collision-flash.js?h=954852af8490c177';
+import { preferences } from '../model/preferences.js?h=0aea4a600ef4ce3c';
+import { ballAppearance } from '../model/ball-appearance.js?h=0ff5469020a4ef90';
+import { readBallVisual, readBallColor, readBoundaryContact, readDrawnContact, readPairContact } from '../physics/visual-state.js?h=482f8ce1dc4c2ae4';
 import { viewState, views } from '../ui/session.js?h=2aaf0cef49ae6621';
 import { svg } from '../ui/svg.js?h=02bc7a6934c5b6a0';
-import { spriteResource, beginSpriteFrame, refreshSpritePose } from './ball-sprites.js?h=885b36e6c106351b';
-import { beginBallGL, drawBallGL, finishBallGL } from './ball-webgl.js?h=dfe11b30e96c7f0e';
-import { readRollPose } from './ball-roll.js?h=75ffc09039cdcb4d';
+import { spriteResource, beginSpriteFrame, refreshSpritePose } from './ball-sprites.js?h=babda858a68a8078';
+import { beginBallGL, drawBallGL, finishBallGL } from './ball-webgl.js?h=8ed447978850bc00';
+import { readRollPose } from './ball-roll.js?h=8a9a7bb5fbd9ba40';
 
 const circleSamples=count=>Array.from({length:count},(_,i)=>{const a=i*2*Math.PI/count;return [Math.cos(a),Math.sin(a)];});
 const softCircle=circleSamples(64),contactCircle=circleSamples(96);

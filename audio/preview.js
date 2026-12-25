@@ -1,5 +1,5 @@
 import { resumeAudio } from './context.js?h=c35d209509450bc6';
-import { masterInput } from './master-bus.js?h=27b1628a264e3329';
+import { masterInput } from './master-bus.js?h=228dadeb1d970a10';
 
 // Listening to a listed sample without loading it into a ball. One plays at a
 // time, at an even level and through the master effects like any other sound.

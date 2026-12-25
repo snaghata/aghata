@@ -1,4 +1,4 @@
-import { scene } from '../model/scene.js?h=d219b17088bd9ddc';
+import { scene } from '../model/scene.js?h=f5fa828e4dc1cbea';
 
 // Shared musical timeline. It advances with the fixed physics step, whose time
 // source is the display frame time kept in step with the Web Audio clock (core/loop.js), so the Position Looper,

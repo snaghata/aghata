@@ -1,9 +1,10 @@
 import { uiActions, uiUpdates } from '../core/bridge.js?h=680d3db0c957a147';
-import { cycleBrush } from '../editing/drawing.js?h=d4f18a910281eeeb';
-import { selectedShapes } from '../editing/selection.js?h=b8d09e1f946dae62';
-import { BRUSH_LABELS, POLYGON_CYCLE, SHAPE_CYCLE, brush, brushOf } from '../model/brush.js?h=0e4901824a4e96dc';
-import { brushLayers } from '../render/brushes.js?h=8c7a1ac890773614';
-import { makeHit } from './controls.js?h=4875b6e09e90a9bc';
+import { cycleBrush } from '../editing/drawing.js?h=d07c23dfaab52e0a';
+import { selectedShapes } from '../editing/selection.js?h=218b92acbf94af28';
+import { BRUSH_LABELS, POLYGON_CYCLE, SHAPE_CYCLE, brush, brushOf } from '../model/brush.js?h=2a9c62c15b909230';
+import { brushLayers } from '../render/brushes.js?h=8d177d8be4b6292d';
+import { makeHit } from './controls.js?h=814169bd6dd020c0';
+import { chooseTextTool, textOnTop } from './text-tool.js?h=09cec284b6091b23';
 import { cream, svg } from './svg.js?h=02bc7a6934c5b6a0';
 
 // The drawing-tool cells of the left toolbar (layout coordinates of the
@@ -12,6 +13,7 @@ import { cream, svg } from './svg.js?h=02bc7a6934c5b6a0';
 //   row 394: DELETE      | filled pen (moved up from 507, under eraser / pen)
 //   row 586: SHAPE       | POLYGON
 //   row 666: TELE over FILL | BRUSH
+//   row 886: TEXT        | PIN (ui/common.js)
 const CELL=79.378;
 const cells={
  delete:{x:33.373,y:393.758},
@@ -20,7 +22,8 @@ const cells={
  polygon:{x:112.75,y:586.32},
  teleport:{x:33.373,y:665.70,h:CELL/2},
  fill:{x:33.373,y:665.70+CELL/2,h:CELL/2},
- brush:{x:112.75,y:665.70}
+ brush:{x:112.75,y:665.70},
+ text:{x:33.873,y:886.403}
 };
 const font={'font-family':'Arial-BoldItalicMT, Arial','font-style':'italic','font-weight':700,'text-anchor':'middle',fill:cream};
 const centre=name=>{const c=cells[name];return {x:c.x+(c.w||CELL)/2,y:c.y+(c.h||CELL)/2};};
@@ -52,6 +55,10 @@ function bindToolCells(v,toolsArt){
  // TELE above FILL in one cell.
  art.append(svg('line',{x1:cells.fill.x,y1:cells.fill.y,x2:cells.fill.x+CELL,y2:cells.fill.y,stroke:cream,'stroke-width':2}));
  for(const name of ['teleport','fill']){const {x,y}=centre(name);art.append(svg('text',{x,y:y+6,'font-size':18,...font},name==='teleport'?'tele':'fill'));}
+ // TEXT in the free square beside the pin; the word above tells its kind.
+ art.append(svg('rect',{x:cells.text.x,y:cells.text.y,width:CELL,height:CELL,fill:'none',stroke:cream,'stroke-width':2}));
+ const text=centre('text');art.append(svg('text',{x:text.x,y:text.y+30,'font-size':44,...font},'Aa'));
+ const textKind=svg('text',{x:text.x,y:text.y-19,'font-size':15,...font});art.append(textKind);
  const del=centre('delete');art.append(svg('text',{x:del.x,y:del.y+6,'font-size':18,...font},'delete'));
  // Filled pen: a filled freehand blob with the pen above it.
  const pen=centre('pencilFill');
@@ -72,7 +79,7 @@ function bindToolCells(v,toolsArt){
    art.append(mask);blob.setAttribute('mask',`url(#${id})`);
   }
  }
- v.toolCells={art,shapeIcon:null,polygonIcon:null,brushPreview:null,shown:{}};
+ v.toolCells={art,textKind,shapeIcon:null,polygonIcon:null,brushPreview:null,shown:{}};
  const hit=(name,label,action)=>{const c=cells[name];const h=makeHit(v,{x:c.x,y:c.y,w:c.w||CELL,h:c.h||CELL},label,action);h.classList.add('tool-choice');return h;};
  const shapeHit=hit('shape','Shape tool',()=>{
   const next=SHAPE_CYCLE.includes(brush.tool)?SHAPE_CYCLE[(SHAPE_CYCLE.indexOf(brush.tool)+1)%SHAPE_CYCLE.length]:(brush.shapeKind||'rectangle');
@@ -85,6 +92,7 @@ function bindToolCells(v,toolsArt){
  for(const kind of SHAPE_CYCLE)v.toolHits[kind]=shapeHit;
  v.toolHits.polygon=polygonHit;
  v.toolHits.pencilFill=hit('pencilFill','Filled pen',()=>uiActions.selectTool('pencilFill'));
+ v.toolHits.text=hit('text','Text',chooseTextTool);
  v.toolHits.delete=hit('delete','Delete',()=>uiActions.selectTool('delete'));
  v.toolHits.teleport=hit('teleport','teleport',()=>uiActions.selectTool('teleport'));
  v.toolHits.fill=hit('fill','fill',()=>uiActions.selectTool('fill'));
@@ -98,6 +106,8 @@ function refreshToolCells(v){
  const c=v.toolCells;if(!c)return;
  const kind=SHAPE_CYCLE.includes(brush.tool)?brush.tool:(brush.shapeKind||'rectangle');
  const shapes=selectedShapes(),style=shapes.length?brushOf(shapes[0]):brushOf({brush:brush.brushStyle});
+ const textKind=textOnTop()?'on top':'balls hit';
+ if(c.shown.text!==textKind){c.textKind.textContent=textKind;v.toolHits.text?.setAttribute('aria-label',`Text ${textKind}`);c.shown.text=textKind;}
  if(c.shown.kind!==kind){c.shapeIcon?.remove();c.shapeIcon=shapeIcon(kind);c.art.append(c.shapeIcon);c.shown.kind=kind;}
  if(c.shown.sides!==brush.polygonSides){c.polygonIcon?.remove();c.polygonIcon=polygonIcon(brush.polygonSides);c.art.append(c.polygonIcon);c.shown.sides=brush.polygonSides;}
  if(c.shown.style!==style){c.brushPreview?.remove();c.brushPreview=brushPreview(style);c.art.append(c.brushPreview);c.shown.style=style;v.brushHit?.setAttribute('aria-label',`Brush ${BRUSH_LABELS[style]}`);}

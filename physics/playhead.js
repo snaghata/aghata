@@ -2,12 +2,12 @@ import { changes, music } from '../core/bridge.js?h=680d3db0c957a147';
 import { H, W, clamp } from '../core/constants.js?h=cac072f25f71f353';
 import { distanceToSegment, wrapCoordinate } from '../geometry/primitives.js?h=d83686ab54ef48a9';
 import { pathGeometry, pathPose, playheadLine } from '../geometry/routes.js?h=acde7b73df32be02';
-import { ballState } from '../model/balls.js?h=7b3601d915f3b083';
-import { clock, beatPhase } from '../core/clock.js?h=f308c7178a31a26e';
-import { scene } from '../model/scene.js?h=d219b17088bd9ddc';
+import { ballState } from '../model/balls.js?h=609e2b69bb179cd8';
+import { clock, beatPhase } from '../core/clock.js?h=c7f69338a7e50b35';
+import { scene } from '../model/scene.js?h=f5fa828e4dc1cbea';
 import { loopBeats } from '../model/timing.js?h=9eebb925a2d246d4';
-import { clearPairContacts, constrain, radius } from './ball-body.js?h=5e594af2a9c963f7';
-import { checkPlayheadNotes, releasePlayheadContacts } from './playhead-notes.js?h=ba07ca7ac98154f4';
+import { clearPairContacts, constrain, radius } from './ball-body.js?h=7bbda63c5e1120d1';
+import { checkPlayheadNotes, releasePlayheadContacts } from './playhead-notes.js?h=5df397da5ee2ec47';
 
 function placePlayheadOnRoute(ball){
  const head=ball.head,pose=head?.geometry&&pathPose(head.geometry,head.distance,head.direction);
@@ -43,7 +43,7 @@ function nearestOnRoutes(ball,point){
 
 function putHeadOnRoute(ball,{index,geometry,position}){
  const head=ball.head;
- head.index=index;head.geometry=geometry;head.distance=position;head.travel=cycleOffset(ball,index,position);
+ head.index=index;head.geometry=geometry;head.distance=position;
  head.dx=head.dy=head.vx=head.vy=0;placePlayheadOnRoute(ball);
 }
 
@@ -61,7 +61,7 @@ function releasePlayhead(ball){if(ball.head)ball.head.held=false;}
 function resetPlayhead(ball){
  releasePlayheadContacts(ball);
  const direction=ball.settings.direction<0?-1:1,geometry=ball.paths.length?pathGeometry(ball.paths[0],ball.pathMode):null;
- const head=ball.head={index:0,distance:direction>0?0:geometry?.total||0,direction,returning:false,geometry,travel:0,angle:0,dx:0,dy:0,vx:0,vy:0,contacts:new Map(),pairs:new Set(),batBalls:new Set(),batWalls:new Map(),angularVelocity:0};
+ const head=ball.head={index:0,distance:direction>0?0:geometry?.total||0,direction,returning:false,geometry,angle:0,dx:0,dy:0,vx:0,vy:0,contacts:new Map(),pairs:new Set(),batBalls:new Set(),batWalls:new Map(),angularVelocity:0};
  const pose=geometry&&pathPose(geometry,head.distance,direction);
  if(pose){ball.x=pose.x;ball.y=pose.y;head.angle=pose.angle;}
  ball.vx=ball.vy=0;ball.physicsScale=1;
@@ -69,7 +69,7 @@ function resetPlayhead(ball){
 
 function setBallPlayMode(index,mode){
  const ball=ballState.balls[index];if(ball.playMode===mode)return;
- releasePlayheadContacts(ball);music.silenceBall(index);clearPairContacts(ball);ball.poopContacts.clear();
+ releasePlayheadContacts(ball);music.silenceBall(index);clearPairContacts(ball);ball.poopContacts.clear();ball.passing?.clear();
  ball.bend=0;music.setPitchBend(index,0);ball.playMode=mode;ball.drawnContact=null;ball.wallContact=null;ball.edgeContacts={x:null,y:null};ball.squash=0;
  if(mode==='playhead')resetPlayhead(ball);
  else{ball.head=null;const angle=ball.rollDirection*Math.PI/180;ball.vx=Math.cos(angle)*200;ball.vy=Math.sin(angle)*200;constrain(ball);}
@@ -85,37 +85,29 @@ function setPlayheadDirection(ball,direction){
  ball.settings.direction=direction;if(ball.head){ball.head.direction*=-1;ball.head.angle+=Math.PI;}
 }
 
-// One full traversal of all routes, in route units: pingpong covers each
-// route forth and back; loop and forward cover each once.
-const cycleCache=new WeakMap();
-function routeLengths(ball){
- let count=0;for(const route of ball.paths)count+=(Array.isArray(route)?route:route.points).length;
- const cached=cycleCache.get(ball);
- if(cached&&cached.paths===ball.paths&&cached.mode===ball.pathMode&&cached.count===count&&cached.first===ball.paths[0])return cached.lengths;
- const lengths=ball.paths.map(route=>pathGeometry(route,ball.pathMode).total*(ball.pathMode==='pingpong'?2:1));
- cycleCache.set(ball,{paths:ball.paths,mode:ball.pathMode,count,first:ball.paths[0],lengths});return lengths;
+// The way travelled on one route before the next begins: pingpong covers it
+// forth and back.
+function traversal(geometry,mode){return geometry.total*(mode==='pingpong'?2:1);}
+
+// The average traversal of the ball's routes, in route units.
+function meanTraversal(ball){
+ if(!ball.paths.length)return 0;
+ return ball.paths.reduce((sum,route)=>sum+traversal(pathGeometry(route,ball.pathMode),ball.pathMode),0)/ball.paths.length;
 }
 
-function routeCycle(ball){let total=0;for(const length of routeLengths(ball))total+=length;return total;}
-
-// Distance already travelled in the cycle when standing at `distance` on
-// route `index` moving forwards (used when routes are edited).
-function cycleOffset(ball,index,distance){
- const lengths=routeLengths(ball);let before=0;for(let i=0;i<index;i++)before+=lengths[i]||0;
- const total=pathGeometry(ball.paths[index],ball.pathMode).total,direction=ball.settings.direction<0?-1:1;
- return before+(direction>0?distance:total-distance);
-}
-
-// SYNC: the cycle position follows the master clock's phase within the loop
-// value. Tempo changes alter only the rate (the phase is continuous). If the
+// SYNC: every route takes exactly the loop value, whatever its length, and so
+// starts on the loop value's grid. The part of the current route that is done
+// follows the master clock's phase; tempo changes alter only the rate (the
+// phase is continuous). Returns the part (0–1) to travel in this step. If the
 // head is behind (sync just enabled, loop value or route changed) it catches
 // up at up to three times the nominal rate; if ahead it runs at half rate.
-function syncedTravel(ball,head){
- const cycle=routeCycle(ball);if(!(cycle>0))return 0;
- const period=loopBeats(ball.settings),nominal=cycle*Math.max(0,clock.beats-clock.previous)/period;
- const target=beatPhase(period)*cycle,behind=((target-(head.travel||0))%cycle+cycle)%cycle;
- if(behind>cycle/2)return nominal*.5;
- return behind<=nominal*3?behind:nominal*3;
+function syncedPart(ball,head){
+ const total=head.geometry.total,outwards=ball.settings.direction<0?total-head.distance:head.distance;
+ const done=(head.returning?2*total-outwards:outwards)/traversal(head.geometry,ball.pathMode);
+ const period=loopBeats(ball.settings),nominal=Math.max(0,clock.beats-clock.previous)/period;
+ const behind=((beatPhase(period)-done)%1+1)%1;
+ if(behind>.5)return nominal*.5;
+ return Math.min(behind,nominal*3);
 }
 
 function nextPlayheadPath(ball,head){
@@ -128,17 +120,17 @@ function advancePlayhead(ball,index,shapes,dt){
  const head=ball.head;if(!head?.geometry?.total)return;
  head.previousLine=playheadLine(ball);
  const oldX=ball.x,oldY=ball.y;
- let remaining=head.held?0:ball.settings.sync?syncedTravel(ball,head):ball.settings.speed*2*dt,transitions=0,jumped=false;
- const speed=remaining/dt,cycle=ball.settings.sync?routeCycle(ball):0;
+ // Synced, `remaining` is a part of a route and `scale` that route's length.
+ const synced=ball.settings.sync;
+ let remaining=head.held?0:synced?syncedPart(ball,head):ball.settings.speed*2*dt,speed=synced?0:remaining/dt,transitions=0,jumped=false;
  while(remaining>1e-8&&transitions++<64){
   const distanceToEnd=head.direction>0?head.geometry.total-head.distance:head.distance;
-  const travel=Math.min(remaining,distanceToEnd);head.distance+=travel*head.direction;remaining-=travel;head.travel=(head.travel||0)+travel;
+  const scale=synced?traversal(head.geometry,ball.pathMode):1,travel=Math.min(remaining*scale,distanceToEnd);head.distance+=travel*head.direction;remaining-=travel/scale;if(synced)speed+=travel/dt;
   if(distanceToEnd>travel+1e-8)break;
   if(ball.pathMode==='pingpong'&&(!head.returning||ball.paths.length===1)){head.direction*=-1;head.returning=!head.returning;}
   else if(ball.pathMode==='loop'&&ball.paths.length===1&&head.geometry.closed){head.distance=head.direction>0?0:head.geometry.total;}
   else{nextPlayheadPath(ball,head);jumped=true;}
  }
- if(cycle>0)head.travel%=cycle;
  const pose=pathPose(head.geometry,head.distance,head.direction);if(!pose)return;
  // A small damped offset responds to other balls, then returns to the route.
  const wallBat=['bat+','pin'].includes(ball.batMode),stiffness=wallBat?65+30*scene.batReturnForce:105,damping=Math.exp(-(wallBat?1.65*Math.sqrt(stiffness):9)*dt);head.vx=(head.vx-stiffness*head.dx*dt)*damping;head.vy=(head.vy-stiffness*head.dy*dt)*damping;
@@ -149,4 +141,4 @@ function advancePlayhead(ball,index,shapes,dt){
  ball.rollDirection=pose.angle*180/Math.PI;checkPlayheadNotes(ball,index,shapes);
 }
 
-export { dragPlayhead, releasePlayhead, routeCycle, placePlayheadOnRoute, replacePlayheadPaths, resetPlayhead, setBallPlayMode, setPlayheadPathMode, setPlayheadDirection, nextPlayheadPath, advancePlayhead };
+export { dragPlayhead, releasePlayhead, meanTraversal, placePlayheadOnRoute, replacePlayheadPaths, resetPlayhead, setBallPlayMode, setPlayheadPathMode, setPlayheadDirection, nextPlayheadPath, advancePlayhead };

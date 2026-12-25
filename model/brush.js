@@ -16,6 +16,8 @@ const brush={
  brushMagnet:0,
  anchor:10,
  bouncy:0,
+ // LINE while the TEXT tool is chosen: the size of the letters, 1–60.
+ textSize:16,
  // Visual brush for new elements (render/brushes.js); never affects physics or audio.
  brushStyle:'solid',
  // Active form of the cycling SHAPE and POLYGON tools.
@@ -25,11 +27,12 @@ const brush={
 
 const SHAPE_CYCLE=['rectangle','ellipse','line'];
 
-// BRUSH cycle and labels; an unknown style draws as SOLID.
-const BRUSHES=['solid','marker','bubbly'];
+// BRUSH cycle and labels; an unknown style draws as SOLID. MARKER is no longer
+// offered, but drawings made with it keep their look.
+const BRUSHES=['solid','bubbly'],OLD_BRUSHES=['marker'];
 const BRUSH_LABELS={solid:'solid',marker:'marker',bubbly:'bubbly'};
-function brushOf(shape){return BRUSHES.includes(shape?.brush)?shape.brush:'solid';}
-function nextBrush(name){return BRUSHES[(BRUSHES.indexOf(BRUSHES.includes(name)?name:'solid')+1)%BRUSHES.length];}
+function brushOf(shape){return BRUSHES.includes(shape?.brush)||OLD_BRUSHES.includes(shape?.brush)?shape.brush:'solid';}
+function nextBrush(name){return BRUSHES[(BRUSHES.indexOf(name)+1)%BRUSHES.length];}
 
 const POLYGON_CYCLE=[3,5,6,7,8,9];
 

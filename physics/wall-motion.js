@@ -1,13 +1,13 @@
 import { changes } from '../core/bridge.js?h=680d3db0c957a147';
 import { H, W, clamp } from '../core/constants.js?h=cac072f25f71f353';
-import { editorState } from '../editing/state.js?h=f5a00ade96c986d5';
+import { editorState } from '../editing/state.js?h=9a2180734713b99e';
 import { motionFor, shapePoints, wallMotion } from '../geometry/deformation.js?h=587ae78c5fa0de7f';
 import { jointAnchor, rebaseJoints } from '../geometry/joint-frames.js?h=7c11887084f1ccac';
 import { cross2, distanceToSegment } from '../geometry/primitives.js?h=d83686ab54ef48a9';
-import { densePoints, insideShape, pointBounds, rawShapeSegments, shapeCentre, solidWall, translateShape, uniquePoints, wrapWall } from '../geometry/strokes.js?h=a18e3dee765ce0a6';
-import { ballState } from '../model/balls.js?h=7b3601d915f3b083';
-import { scene } from '../model/scene.js?h=d219b17088bd9ddc';
-import { constrain } from './ball-body.js?h=5e594af2a9c963f7';
+import { densePoints, insideShape, pointBounds, rawShapeSegments, shapeCentre, solidWall, translateShape, uniquePoints, wrapWall } from '../geometry/strokes.js?h=abf440ebc037a1dc';
+import { ballState } from '../model/balls.js?h=609e2b69bb179cd8';
+import { scene } from '../model/scene.js?h=f5fa828e4dc1cbea';
+import { constrain } from './ball-body.js?h=7bbda63c5e1120d1';
 
 // Free (unpinned) walls are 2D rigid bodies. Mass is the existing mobility
 // (inverse mass = (10-anchor)/10); the inertia per unit mass, the centre of

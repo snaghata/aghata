@@ -1,19 +1,19 @@
-import { ballState } from '../model/balls.js?h=7b3601d915f3b083';
-import { currentShapes } from '../model/scene.js?h=d219b17088bd9ddc';
-import { advanceSequence } from '../model/sequencer.js?h=ea171e9d3f20b8a5';
-import { detachPairContact } from './ball-body.js?h=5e594af2a9c963f7';
-import { collideBallPair, collidePlayheadPair } from './ball-pairs.js?h=90483b6cd5dff396';
-import { batAgainstBall, batAgainstWalls } from './bat.js?h=79958b463ccf9c29';
-import { checkDroppingContacts } from './droppings.js?h=94cdb150a2cd059e';
-import { advanceHitBall } from './hit-ball.js?h=76ddf843a4837283';
-import { applyWallGravity } from './gravity.js?h=49cd5a7860c7d1e2';
-import { updateDelaySends } from './delay-send.js?h=948bffe46ab60f25';
-import { applyMagnet } from './magnets.js?h=1315f230bc684db7';
-import { advancePlayhead, resetPlayhead } from './playhead.js?h=87cf66e9491ee83c';
-import { advanceWallPhysics } from './wall-collisions.js?h=4909bb8ef7afdc3e';
+import { ballState } from '../model/balls.js?h=609e2b69bb179cd8';
+import { wallShapes } from '../model/scene.js?h=f5fa828e4dc1cbea';
+import { advanceSequence } from '../model/sequencer.js?h=657adca1bf33b45c';
+import { detachPairContact } from './ball-body.js?h=7bbda63c5e1120d1';
+import { collideBallPair, collidePlayheadPair } from './ball-pairs.js?h=e78c8857b8a9be8d';
+import { batAgainstBall, batAgainstWalls } from './bat.js?h=55895831d5e653f4';
+import { checkDroppingContacts } from './droppings.js?h=96a309a9f9369a1c';
+import { advanceHitBall } from './hit-ball.js?h=1b87bac210cd8fda';
+import { applyWallGravity } from './gravity.js?h=2792350831be3fef';
+import { updateDelaySends } from './delay-send.js?h=f17d06c17a7c3550';
+import { applyMagnet } from './magnets.js?h=f5680263ce023458';
+import { advancePlayhead, resetPlayhead } from './playhead.js?h=3e5fef22a7f5df21';
+import { advanceWallPhysics } from './wall-collisions.js?h=2194c72251fd31c2';
 
 function advancePhysics(dt){
-  const shapes=currentShapes(),droppings=shapes.filter(shape=>shape.material==='poop');
+  const shapes=wallShapes(),droppings=shapes.filter(shape=>shape.material==='poop');
   for(const ball of ballState.balls)for(const contact of ball.pairContacts||[]){
    if(!ballState.balls.includes(contact.a)||!ballState.balls.includes(contact.b)||!contact.a.enabled||!contact.b.enabled||contact.a.settings.ghost||contact.b.settings.ghost)detachPairContact(contact);
   }

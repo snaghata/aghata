@@ -1,13 +1,13 @@
 import { N_WAVE } from '../audio/oscillator.js?h=bb458175414a7742';
 import { initializeArtworkDefaults, makeSound, readInstrument } from '../audio/patches.js?h=3fe9c8a8a1a37b76';
-import { editEnvelopePoint, setSynthParameter, setSynthWaveform } from '../audio/parameters.js?h=515d7e73f92390ca';
+import { editEnvelopePoint, setSynthParameter, setSynthWaveform } from '../audio/parameters.js?h=c4e46bc9e3086816';
 import { uiActions, uiUpdates } from '../core/bridge.js?h=680d3db0c957a147';
 import { clamp } from '../core/constants.js?h=cac072f25f71f353';
-import { changeBall } from '../model/ball-controls.js?h=e5c38e64b59e0305';
-import { ballState, defaultProp } from '../model/balls.js?h=7b3601d915f3b083';
-import { awaken, dragHit, drawingInputAllowed, encodeValue, makeHit, range } from './controls.js?h=4875b6e09e90a9bc';
+import { changeBall } from '../model/ball-controls.js?h=19f9732d3c6262d8';
+import { ballState, defaultProp } from '../model/balls.js?h=609e2b69bb179cd8';
+import { awaken, dragHit, drawingInputAllowed, encodeValue, makeHit, range } from './controls.js?h=814169bd6dd020c0';
 import { xy } from './coordinates.js?h=5eb520c557ca7699';
-import { adsrPath } from './envelope.js?h=bc56d8cae8d989b6';
+import { bindEnvelope, drawEnvelope } from './envelope.js?h=f903ce0ebe917dc7';
 import { viewState, views } from './session.js?h=2aaf0cef49ae6621';
 import { box, cream, svg } from './svg.js?h=02bc7a6934c5b6a0';
 
@@ -29,7 +29,7 @@ function bindSynth(v){
   const g=o[Number(index)],circle=g.querySelector('circle'),needle=g.querySelector('line'),cx=Number(circle.getAttribute('cx')),cy=Number(circle.getAttribute('cy')),r=Number(circle.getAttribute('r'));
   v.knobLines[key]={needle,cx,cy,spec};const get=()=>key==='gate'?ballState.balls[ballState.selectedBall].settings.gate:readInstrument(ballState.selectedBall)[key];
   const set=n=>{if(key==='gate'){changeBall(ballState.selectedBall+1,'gate',n);uiUpdates.status(n>=1000?`${Number((n/1000).toFixed(2))} s`:`${Math.round(n)} ms`);}else{setSynthParameter(ballState.selectedBall,key,n);}refreshSound();};
-  const h=dragHit(v,{x:cx-r,y:cy-r,w:r*2,h:r*2},key,spec,get,set,{highlight:false,travelMultiplier:r>=49?3:1,reset:()=>key==='gate'?defaultProp.gate:makeSound()[key]});h.classList.add('knob-hit');h.dataset.synth='true';
+  const h=dragHit(v,{x:cx-r,y:cy-r,w:r*2,h:r*2},key,spec,get,set,{knob:true,highlight:false,travelMultiplier:r>=49?3:1,reset:()=>key==='gate'?defaultProp.gate:makeSound()[key]});h.classList.add('knob-hit');h.dataset.synth='true';
  }
  const light=o[48],cx=Number(light.getAttribute('cx')),cy=Number(light.getAttribute('cy')),r=Number(light.getAttribute('r'));v.noiseLight=light;
  v.noiseRoute=makeHit(v,{x:cx-r-4,y:cy-r-4,w:2*r+8,h:2*r+8},'Route noise to cutoff',()=>{const p=readInstrument(ballState.selectedBall);setSynthParameter(ballState.selectedBall,'noiseToCutoff',!p.noiseToCutoff);refreshSound();});v.noiseRoute.classList.add('knob-hit');v.noiseRoute.dataset.synth='true';
@@ -39,8 +39,7 @@ function bindSynth(v){
  const envelope=o[75],eg=envelope.children[1];v.envPath=eg.querySelector('path');v.envDots=[...eg.querySelectorAll('ellipse')].sort((a,b)=>Number(a.getAttribute('cx'))-Number(b.getAttribute('cx')));if(v.envDots.length===6)v.envDots.splice(3,1)[0].remove();v.envBounds={x:1720.3144,y:1092.5654,w:394.3475,h:135.0929};
  const points=v.envDots.map(n=>({x:(Number(n.getAttribute('cx'))-v.envBounds.x)/v.envBounds.w,y:(v.envBounds.y+v.envBounds.h-Number(n.getAttribute('cy')))/v.envBounds.h}));
  initializeArtworkDefaults(points,waveformFromPath(v.wavePaths[0],v.waveBoxes[0]),waveformFromPath(v.wavePaths[1],v.waveBoxes[1]));
- v.envDots.forEach((dot,i)=>{const h=svg('circle',{cx:dot.getAttribute('cx'),cy:dot.getAttribute('cy'),r:18,class:'hit drag-hit','aria-label':`Envelope point ${i+1}`,role:'slider'});h.dataset.synth='true';v.hits.append(h);let active=null;h.addEventListener('pointerdown',e=>{e.preventDefault();awaken();active=e.pointerId;h.setPointerCapture(active);});h.addEventListener('pointermove',e=>{if(active!==e.pointerId||i===0)return;const p=xy(e,v),b=v.envBounds;
-   editEnvelopePoint(ballState.selectedBall,'synth',i,(p.x-b.x)/b.w,(b.y+b.h-p.y)/b.h);refreshSound();});const end=()=>active=null;h.addEventListener('pointerup',end);h.addEventListener('pointercancel',end);h.addEventListener('lostpointercapture',end);dot._hit=h;});
+ v.synthEnv=bindEnvelope(v,{path:v.envPath,dots:v.envDots,bounds:v.envBounds,label:'Envelope',panel:'synth',edit:(i,x,y)=>{editEnvelopePoint(ballState.selectedBall,'synth',i,x,y);refreshSound();}});
 }
 
 function bindWave(v,i){
@@ -65,7 +64,7 @@ function refreshSound(){const v=views.advanced;if(!v?.synth)return;const p=readI
  v.noiseLight.setAttribute('fill',p.noiseToCutoff?'#00ff4a':'#006838');v.noiseRoute.setAttribute('aria-pressed',String(p.noiseToCutoff));
  v.lfoBoxes.forEach((r,i)=>r.setAttribute('fill',i===p.lfoWave?'#603813':'none'));v.octaveBoxes.forEach((r,i)=>r.setAttribute('fill',i%5-2===(i<5?p.oct1:p.oct2)?'#603813':'#803cff'));
  for(let i=0;i<2;i++){const k=i?'wave2':'wave1',b=v.waveBoxes[i];v.wavePaths[i].setAttribute('d',p[k+'Edited']?p[k].map((n,j)=>`${j?'L':'M'}${b.x+j/(N_WAVE-1)*b.w} ${b.y+b.h/2-n*b.h*.44}`).join(' '):v.waveOriginal[i]);}
- const b=v.envBounds;for(let i=0;i<v.envDots.length;i++){const point=p.env[i],x=b.x+point.x*b.w,y=b.y+b.h-point.y*b.h,dot=v.envDots[i];dot.setAttribute('cx',x);dot.setAttribute('cy',y);dot._hit.setAttribute('cx',x);dot._hit.setAttribute('cy',y);}v.envPath.setAttribute('d',adsrPath(p.env,b));
+ drawEnvelope(v.synthEnv,p.env);
 }
 
 export { synthKnobs, waveformFromPath, bindSynth, bindWave, refreshSound };

@@ -1,5 +1,5 @@
 import { clamp } from '../core/constants.js?h=cac072f25f71f353';
-import { preferences } from './preferences.js?h=49163d8c1f01b730';
+import { preferences } from './preferences.js?h=0aea4a600ef4ce3c';
 
 // Key colours. Mode 'each': every note of the three octaves has its own
 // colour. Mode 'octave': the middle octave (48–59) is chosen and the lower

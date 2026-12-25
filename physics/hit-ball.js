@@ -1,15 +1,16 @@
 import { music } from '../core/bridge.js?h=680d3db0c957a147';
-import { crossedBeat } from '../core/clock.js?h=f308c7178a31a26e';
+import { crossedBeat } from '../core/clock.js?h=c7f69338a7e50b35';
 import { H, W, clamp } from '../core/constants.js?h=cac072f25f71f353';
 import { wrapCoordinate } from '../geometry/primitives.js?h=d83686ab54ef48a9';
-import { overlapsMaterial, shapeCentre, solidWall, wrappedDelta } from '../geometry/strokes.js?h=a18e3dee765ce0a6';
-import { flashBall } from '../model/collision-flash.js?h=1b192190b9e313bc';
-import { scene } from '../model/scene.js?h=d219b17088bd9ddc';
+import { overlapsMaterial, shapeCentre, solidWall, wrappedDelta } from '../geometry/strokes.js?h=abf440ebc037a1dc';
+import { flashBall } from '../model/collision-flash.js?h=954852af8490c177';
+import { scene } from '../model/scene.js?h=f5fa828e4dc1cbea';
 import { loopBeats } from '../model/timing.js?h=9eebb925a2d246d4';
-import { advanceBallShape, ballSoftness, constrain, edgeBoundary, edgeContactMap, hasSoftContact, maxCompression, radius, recoverBallSpeed, coastBall, restingImpact, restitution } from './ball-body.js?h=5e594af2a9c963f7';
-import { FREE_MAX_SPEED, gravity, gravityActive } from './gravity.js?h=49cd5a7860c7d1e2';
-import { advanceDrawnContact, collideDrawnWalls } from './drawn-contacts.js?h=1bce1771e73fb362';
-import { beginCompression, releaseBallShape, stepCompression, tangentMotion } from './springs.js?h=97c66a12ed830935';
+import { advanceBallShape, ballSoftness, constrain, edgeBoundary, edgeContactMap, hasSoftContact, maxCompression, radius, recoverBallSpeed, coastBall, restingImpact, restitution } from './ball-body.js?h=7bbda63c5e1120d1';
+import { FREE_MAX_SPEED, gravity, gravityActive } from './gravity.js?h=2792350831be3fef';
+import { advanceDrawnContact, collideDrawnWalls } from './drawn-contacts.js?h=5ac90dfc8ee0acb6';
+import { checkGhostNotes } from './playhead-notes.js?h=5df397da5ee2ec47';
+import { beginCompression, releaseBallShape, stepCompression, tangentMotion } from './springs.js?h=653a1414baaf04e5';
 
 function advanceFieldAxis(ball,axis,dt,scale){
  const contacts=edgeContactMap(ball),velocityKey=axis==='x'?'vx':'vy',other=axis==='x'?'y':'x',otherVelocity=axis==='x'?'vy':'vx';
@@ -65,7 +66,7 @@ function advanceHitBall(b,i,shapes,dt){
      let back=false;
      if(scene.looper.sync){b.returnElapsed=0;back=crossedBeat(loopBeats(b.settings));}
      else{b.returnElapsed+=dt;const duration=b.settings.loopSeconds;if(b.returnElapsed>=duration){b.returnElapsed%=duration;back=true;}}
-     if(back){Object.assign(b,b.anchor);b.bounceBoost=1;b.squash=0;b.squashVelocity=0;b.edgeContacts={x:null,y:null};constrain(b);}
+     if(back){b.passing?.clear();Object.assign(b,b.anchor);b.bounceBoost=1;b.squash=0;b.squashVelocity=0;b.edgeContacts={x:null,y:null};constrain(b);}
     }else b.returnElapsed=0;
     let materialSpeed=1,targetBend=0;
     for(const shape of shapes){
@@ -104,14 +105,17 @@ function advanceHitBall(b,i,shapes,dt){
     else scale=Math.min(scale,600/Math.max(.001,magnitude));
     b.physicsScale=scale;const oldX=b.x,oldY=b.y,wasContact=hasSoftContact(b);
     b.hitThisStep=false;
-    const advanced=advanceDrawnContact(b,shapes,dt,scale);
+    // GHOST+: nothing drawn is in the way, only the field's edges and balls.
+    const through=b.settings.ghostPlus&&!b.settings.ghost;
+    const advanced=!through&&advanceDrawnContact(b,shapes,dt,scale);
     if(!advanced)advanceBallMotion(b,dt,scale);
-    if(scale)collideDrawnWalls(b,i,shapes,dt,scale);
+    if(scale&&!through)collideDrawnWalls(b,i,shapes,dt,scale);
     if(b.hitThisStep)flashBall(b);
     const dx=wrappedDelta(b.x-oldX,W),dy=wrappedDelta(b.y-oldY,H),travel=Math.hypot(dx,dy);
     if(wasContact||hasSoftContact(b)||b.hitThisStep)b.flightDistance=0;
     else b.flightDistance+=travel;
     if(travel>.001){b.rollPhase=((b.rollPhase||0)+travel/r)%(2*Math.PI);b.rollDirection=Math.atan2(dy,dx)*180/Math.PI;}
+    if(through)checkGhostNotes(b,i,shapes);
 
 }
 

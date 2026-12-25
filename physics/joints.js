@@ -1,10 +1,10 @@
 import { H, W } from '../core/constants.js?h=cac072f25f71f353';
 import { farthestIndex, frameJoint, jointAnchor, jointState, rebaseJoints } from '../geometry/joint-frames.js?h=7c11887084f1ccac';
 import { distanceToSegment } from '../geometry/primitives.js?h=d83686ab54ef48a9';
-import { insideShape } from '../geometry/strokes.js?h=a18e3dee765ce0a6';
-import { wrappedDelta } from '../geometry/strokes.js?h=a18e3dee765ce0a6';
-import { scene } from '../model/scene.js?h=d219b17088bd9ddc';
-import { wallDisplace, wallImpulse, wallInverseMatrix, wallVelocityAt } from './wall-motion.js?h=131ba21c6298e19c';
+import { insideShape } from '../geometry/strokes.js?h=abf440ebc037a1dc';
+import { wrappedDelta } from '../geometry/strokes.js?h=abf440ebc037a1dc';
+import { scene } from '../model/scene.js?h=f5fa828e4dc1cbea';
+import { wallDisplace, wallImpulse, wallInverseMatrix, wallVelocityAt } from './wall-motion.js?h=9e0be9c209f26965';
 
 // Joints connect two or more drawn objects at one point that moves with them
 // (a background pin is separate: shape.pin). Each member stores the anchor in

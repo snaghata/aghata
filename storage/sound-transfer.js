@@ -1,6 +1,6 @@
 import { drumSharedSlots } from '../audio/drum-kit.js?h=f53f73627fecb76b';
 import { bytesToBase64, sampleWav } from '../audio/wav.js?h=9b5c3663a114006f';
-import { addInstrumentPreset, deleteInstrumentPreset, readPresets, readPresetSample } from './presets.js?h=15ed2edda8186779';
+import { addInstrumentPreset, deleteInstrumentPreset, readPresets, readPresetSample } from './presets.js?h=f640f2ada3064be9';
 import { addLibrarySample, deleteLibraryKit, deleteLibrarySample, readLibraryKit, readLibrarySample, saveLibraryKit } from './sample-library.js?h=6a1a810813ef8108';
 import { readSamulisKit, readSamulisPreset, readSamulisSample } from './samulis-sounds.js?h=1d8ff28f13174723';
 

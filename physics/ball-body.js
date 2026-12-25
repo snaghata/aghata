@@ -1,6 +1,6 @@
 import { H, W, clamp } from '../core/constants.js?h=cac072f25f71f353';
 import { wrapCoordinate } from '../geometry/primitives.js?h=d83686ab54ef48a9';
-import { scene } from '../model/scene.js?h=d219b17088bd9ddc';
+import { scene } from '../model/scene.js?h=f5fa828e4dc1cbea';
 import { HIT_SIZE_MAX } from '../model/ball-size.js?h=627060de06989935';
 
 // Older v1 projects can still contain sizes below the new control minimum.

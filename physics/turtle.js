@@ -1,15 +1,15 @@
 import { changes, music } from '../core/bridge.js?h=680d3db0c957a147';
 import { H, W, clamp, clone } from '../core/constants.js?h=cac072f25f71f353';
-import { editorState } from '../editing/state.js?h=f5a00ade96c986d5';
-import { clipWallByBite } from '../geometry/cutting.js?h=6c4398ab5e312302';
+import { editorState } from '../editing/state.js?h=9a2180734713b99e';
+import { clipWallByBite } from '../geometry/cutting.js?h=8c392e7d1bbe14c6';
 import { distanceToSegment } from '../geometry/primitives.js?h=d83686ab54ef48a9';
-import { shapeSegments } from '../geometry/strokes.js?h=a18e3dee765ce0a6';
+import { shapeSegments } from '../geometry/strokes.js?h=abf440ebc037a1dc';
 import { MOUTH_REACH, SHELL_X, SHELL_Y, TURTLE_MARGIN, TURTLE_SCALE } from '../geometry/turtle-metrics.js?h=1157a1e83c238191';
-import { makeShape } from '../model/brush.js?h=0e4901824a4e96dc';
-import { noteColor } from '../model/colors.js?h=b6384cc1aa90a363';
-import { historyRedo, historyUndo, rememberDrawing } from '../model/history.js?h=379fe9bc529e3934';
-import { preferences } from '../model/preferences.js?h=49163d8c1f01b730';
-import { currentShapes, scene } from '../model/scene.js?h=d219b17088bd9ddc';
+import { makeShape } from '../model/brush.js?h=2a9c62c15b909230';
+import { noteColor } from '../model/colors.js?h=9b62c3a22d83895b';
+import { historyRedo, historyUndo, rememberDrawing } from '../model/history.js?h=e4c4b96dca2cff9c';
+import { preferences } from '../model/preferences.js?h=0aea4a600ef4ce3c';
+import { currentShapes, scene, isOverlay, wallShapes } from '../model/scene.js?h=f5fa828e4dc1cbea';
 
 const POOP_INTERVAL_SCALE=5;
 // Seconds the turtle stays awake after the food runs out before hiding.
@@ -92,12 +92,12 @@ function isGreen(shape){
  }
  return green;
 }
-function greenLeft(){return currentShapes().some(isGreen);}
+function greenLeft(){return wallShapes().some(isGreen);}
 
 // While anything green is left the turtle wants only that, nearest first.
 function chooseTurtleTarget(){
  const mouth=turtlePoint(199,35),greenOnly=greenLeft();let best=null;
- for(const shape of currentShapes())if(shape.material!=='poop'&&(!greenOnly||isGreen(shape))){
+ for(const shape of wallShapes())if(shape.material!=='poop'&&(!greenOnly||isGreen(shape))){
   const green=greenness(shape);
   for(const [a,b] of shapeSegments(shape)){
    const hit=distanceToSegment(mouth,a,b);
@@ -188,10 +188,10 @@ function rememberBites(){
 function drawingsAfterVisit(){return turtle.visit&&preferences.restoreAfterTurtle?turtle.visit.banks:null;}
 
 function eatWalls(mouth,radius){
- if(scene.drawBank<0||!currentShapes().length)return false;
+ if(scene.drawBank<0||!wallShapes().length)return false;
  // Passing over other colours does not spoil the appetite for green.
  const greenOnly=greenLeft();let changed=false,eaten=0;const result=[],selection=new Set();
- for(const shape of currentShapes()){const clipped=shape.material==='poop'||greenOnly&&!isGreen(shape)?{changed:false,shapes:[shape]}:clipWallByBite(shape,mouth,radius);if(clipped.changed){changed=true;eaten+=clipped.eaten||0;}result.push(...clipped.shapes);if(editorState.selection.has(shape))for(const piece of clipped.shapes)selection.add(piece);}
+ for(const shape of currentShapes()){const clipped=shape.material==='poop'||isOverlay(shape)||greenOnly&&!isGreen(shape)?{changed:false,shapes:[shape]}:clipWallByBite(shape,mouth,radius);if(clipped.changed){changed=true;eaten+=clipped.eaten||0;}result.push(...clipped.shapes);if(editorState.selection.has(shape))for(const piece of clipped.shapes)selection.add(piece);}
  if(changed){turtle.foodReserve=Math.min(320,(turtle.foodReserve||0)+eaten);rememberBites();scene.banks[scene.drawBank]=result;editorState.selection=selection;changes.field=true;}
  return changed;
 }

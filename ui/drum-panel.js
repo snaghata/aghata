@@ -1,22 +1,21 @@
-import { drumSelection, drumNoteChosen, selectDrumKey, selectDrumLayer } from './drum-selection.js?h=4637c2f96cfc1236';
-import { drumSlice, openDrumFileMenu, toggleDrumRecording, toggleDrumSlice } from './drum-library-ui.js?h=73bb61247deb9551';
+import { drumSelection, drumNoteChosen, selectDrumKey, selectDrumLayer } from './drum-selection.js?h=e4947e5165778dd1';
+import { drumSlice, openDrumFileMenu, toggleDrumRecording, toggleDrumSlice } from './drum-library-ui.js?h=661d5646c9de5e66';
 import { AGHATA_SVGS } from '../ui-source.js?h=3e06c8e9cdaf10ac';
 import { drumLayerNames, drumNote, makeDrumLayer, makeDrumSlot } from '../audio/drum-kit.js?h=f53f73627fecb76b';
-import { drumFilterCutoffs } from '../audio/drum-filter.js?h=e2119ef5f4b518f9';
+import { drumFilterCutoffs } from '../audio/drum-filter.js?h=e291812d856652fe';
 import { readInstrument } from '../audio/patches.js?h=3fe9c8a8a1a37b76';
-import { editDrumSelection, editEnvelopePoint, setDrumLayerParameter, setDrumSlotParameter } from '../audio/parameters.js?h=515d7e73f92390ca';
+import { editDrumSelection, editEnvelopePoint, setDrumLayerParameter, setDrumSlotParameter } from '../audio/parameters.js?h=c4e46bc9e3086816';
 import { recording } from '../audio/recording.js?h=469858a6cb4b1fcc';
 import { sampleMoveValue } from '../audio/sample-region.js?h=e1e26a0cb5fa6125';
 import { music, uiActions, uiUpdates } from '../core/bridge.js?h=680d3db0c957a147';
 import { clamp } from '../core/constants.js?h=cac072f25f71f353';
-import { ballState } from '../model/balls.js?h=7b3601d915f3b083';
-import { noteColor } from '../model/colors.js?h=b6384cc1aa90a363';
-import { refreshSamplerWaveform } from '../render/sampler-waveform.js?h=6903115d9ca23d2a';
-import { noteOutline } from './common.js?h=7b1fb4a02e0bf892';
-import { awaken, dragHit, encodeValue, makeHit } from './controls.js?h=4875b6e09e90a9bc';
-import { xy } from './coordinates.js?h=5eb520c557ca7699';
-import { adsrPath } from './envelope.js?h=bc56d8cae8d989b6';
-import { bindSampleWaveGestures } from './sampler-gestures.js?h=7da8a8617fe3a464';
+import { ballState } from '../model/balls.js?h=609e2b69bb179cd8';
+import { noteColor } from '../model/colors.js?h=9b62c3a22d83895b';
+import { refreshSamplerWaveform } from '../render/sampler-waveform.js?h=5dffc476c90d2d22';
+import { noteOutline } from './common.js?h=3b1d3bf9a8d5c7ad';
+import { awaken, dragHit, encodeValue, makeHit } from './controls.js?h=814169bd6dd020c0';
+import { bindEnvelope, drawEnvelope } from './envelope.js?h=f903ce0ebe917dc7';
+import { bindSampleWaveGestures } from './sampler-gestures.js?h=52502413069c3322';
 import { sampleViewports, views } from './session.js?h=2aaf0cef49ae6621';
 import { box, cream, font, inkContrast, setText, svg, themeArtwork } from './svg.js?h=02bc7a6934c5b6a0';
 
@@ -76,7 +75,7 @@ function bindDrum(v){
  const knob=(key,cx,cy,r,needle,baseAngle,label)=>{
   const spec=knobSpecs[key];d.knobs[key]={needle,cx,cy,spec,baseAngle};
   const reset=()=>key==='layerTuning'?makeDrumLayer().tuning:key==='filter'?0:key==='move'||key==='length'?0:makeDrumSlot()[key];
-  const h=dragHit(v,at({x:cx-r,y:cy-r,w:2*r,h:2*r}),label,spec,()=>knobValue(key),value=>setKnob(v,key,value),{highlight:false,travelMultiplier:r>=48?3:1,reset});
+  const h=dragHit(v,at({x:cx-r,y:cy-r,w:2*r,h:2*r}),label,spec,()=>knobValue(key),value=>setKnob(v,key,value),{knob:true,highlight:false,travelMultiplier:r>=48?3:1,reset});
   h.classList.add('knob-hit');tag(h);
  };
  knob('layerTuning',91.2305,177.69,48.65,g[8].querySelector('line'),-135,'Drum octave tuning');
@@ -121,17 +120,11 @@ function bindDrum(v){
  // ADSR: five handles (the artwork's extra sustain handle is removed).
  const envGroup=g[7].children[1],dots=[...envGroup.querySelectorAll('ellipse')].sort((a,b)=>Number(a.getAttribute('cx'))-Number(b.getAttribute('cx')));
  dots.splice(3,1)[0].remove();
- d.env={path:envGroup.querySelector('path'),dots,bounds:{x:29.2527,y:907.7205,w:388.1321,h:132.9636}};
- dots.forEach((dot,i)=>{
-  const h=tag(svg('circle',{cx:Number(dot.getAttribute('cx'))+ORIGIN.x,cy:Number(dot.getAttribute('cy'))+ORIGIN.y,r:18,class:'hit drag-hit',role:'slider','aria-label':`Drum envelope point ${i+1}`}));
-  v.hits.append(h);let active=null;
-  h.addEventListener('pointerdown',e=>{e.preventDefault();awaken();active=e.pointerId;h.setPointerCapture(active);});
-  h.addEventListener('pointermove',e=>{
-   if(active!==e.pointerId||i===0)return;const p=xy(e,v),b=d.env.bounds,x=p.x-ORIGIN.x,y=p.y-ORIGIN.y;
-   {const {slot,layer}=drumSelection(),octave=envelopeMode==='octave';editEnvelopePoint(ballState.selectedBall,octave?'drumLayer':'drum',i,(x-b.x)/b.w,(b.y+b.h-y)/b.h,octave?layer:slot);}refreshDrum(v);
-  });
-  const end=()=>active=null;for(const n of ['pointerup','pointercancel','lostpointercapture'])h.addEventListener(n,end);dot._hit=h;
- });
+ d.env=bindEnvelope(v,{path:envGroup.querySelector('path'),dots,bounds:{x:29.2527,y:907.7205,w:388.1321,h:132.9636},origin:ORIGIN,label:'Drum envelope',panel:'drum',edit:(i,x,y)=>{
+  const {slot,layer}=drumSelection(),octave=envelopeMode==='octave';
+  editEnvelopePoint(ballState.selectedBall,octave?'drumLayer':'drum',i,x,y,octave?layer:slot);refreshDrum(v);
+ }});
+ d.env.hits.forEach(tag);
 
  // S / O: whose envelope the editor shows (the sound's or the octave's), a
  // toggle like FREE / SYNC in the place and size of the synth's GATE knob.
@@ -175,10 +168,9 @@ function refreshDrum(v=views.advanced){
  d.reverse.setAttribute('fill',l.reverse?'#60bc13':'#ffe8a9');d.reverseHit.setAttribute('aria-pressed',String(l.reverse));
  for(let pitch=0;pitch<12;pitch++)d.keys[pitch].rect.setAttribute('fill',noteColor(drumNote(pitch,layer)));
  d.keyOutline.setAttribute('d',d.keys[slot].outline);
- const b=d.env.bounds,octave=envelopeMode==='octave',env=octave?l.env:s.env;
+ const octave=envelopeMode==='octave';
  d.mode.rect.setAttribute('fill',octave?'var(--selected-tool)':cream);d.mode.text.setAttribute('fill',octave?cream:inkContrast);d.mode.text.textContent=octave?'O':'S';d.mode.hit.setAttribute('aria-pressed',String(octave));
- d.env.dots.forEach((dot,i)=>{const point=env[i],x=b.x+point.x*b.w,y=b.y+b.h-point.y*b.h;dot.setAttribute('cx',x);dot.setAttribute('cy',y);dot._hit.setAttribute('cx',x+ORIGIN.x);dot._hit.setAttribute('cy',y+ORIGIN.y);});
- d.env.path.setAttribute('d',adsrPath(env,b));
+ drawEnvelope(d.env,octave?l.env:s.env);
  setText(d.wave.name,s.name||(sound.drumSamples[slot]?'sample':'empty'));
  refreshSamplerWaveform(v,d.wave);
  refreshSliceButton(d);
@@ -186,4 +178,4 @@ function refreshDrum(v=views.advanced){
 }
 
 export { bindDrum, refreshDrum, drumSelection, drumNoteChosen, selectDrumKey, selectDrumLayer };
-export { hideDrumFileMenu, refreshDrumFileMenu, bindDrumFileMenuEvents, importDrumFiles } from './drum-library-ui.js?h=73bb61247deb9551';
+export { hideDrumFileMenu, refreshDrumFileMenu, bindDrumFileMenuEvents, importDrumFiles } from './drum-library-ui.js?h=661d5646c9de5e66';

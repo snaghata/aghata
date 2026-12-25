@@ -1,8 +1,8 @@
-import { silence } from '../audio/engine.js?h=d3fe72546b87d01a';
+import { silence } from '../audio/engine.js?h=88ebcc54be4c89e4';
 import { resumeAudio, audioRuntime, wakeOutput, markOutputStale } from '../audio/context.js?h=c35d209509450bc6';
 import { recording, stopSampleRecording } from '../audio/recording.js?h=469858a6cb4b1fcc';
 import { sceneEvents, uiActions } from '../core/bridge.js?h=680d3db0c957a147';
-import { autosaveClosing } from '../storage/autosave.js?h=21ea79542247c3a0';
+import { autosaveClosing } from '../storage/autosave.js?h=171cd908a366be3d';
 
 // The page's frame loop stops in the background, so nothing would end a held
 // note. Leaving the app silences it, keeps the recording made so far and saves

@@ -1,15 +1,14 @@
 import { makeSamplerSettings, readInstrument } from '../audio/patches.js?h=3fe9c8a8a1a37b76';
 import { recording, startSampleRecording, stopSampleRecording } from '../audio/recording.js?h=469858a6cb4b1fcc';
 import { sampleMoveValue } from '../audio/sample-region.js?h=e1e26a0cb5fa6125';
-import { editEnvelopePoint, setSamplerKnob, setSamplerParameter } from '../audio/parameters.js?h=515d7e73f92390ca';
+import { editEnvelopePoint, setSamplerKnob, setSamplerParameter } from '../audio/parameters.js?h=c4e46bc9e3086816';
 import { uiUpdates } from '../core/bridge.js?h=680d3db0c957a147';
 import { clamp } from '../core/constants.js?h=cac072f25f71f353';
-import { changeBall } from '../model/ball-controls.js?h=e5c38e64b59e0305';
-import { ballState, defaultProp } from '../model/balls.js?h=7b3601d915f3b083';
-import { awaken, dragHit, encodeValue, makeHit } from './controls.js?h=4875b6e09e90a9bc';
-import { xy } from './coordinates.js?h=5eb520c557ca7699';
-import { adsrPath } from './envelope.js?h=bc56d8cae8d989b6';
-import { bindSampleWaveGestures } from './sampler-gestures.js?h=7da8a8617fe3a464';
+import { changeBall } from '../model/ball-controls.js?h=19f9732d3c6262d8';
+import { ballState, defaultProp } from '../model/balls.js?h=609e2b69bb179cd8';
+import { dragHit, encodeValue, makeHit } from './controls.js?h=814169bd6dd020c0';
+import { bindEnvelope, drawEnvelope } from './envelope.js?h=f903ce0ebe917dc7';
+import { bindSampleWaveGestures } from './sampler-gestures.js?h=52502413069c3322';
 import { views } from './session.js?h=2aaf0cef49ae6621';
 import { box, cream, font, inkContrast, svg } from './svg.js?h=02bc7a6934c5b6a0';
 
@@ -42,19 +41,8 @@ function bindSampler(v){
 
  const env=v.synthArt[75].cloneNode(true),gate=v.synthArt[84].cloneNode(true);
  g[31].replaceWith(env);v.sampler.append(gate);
- v.sampleEnv={path:env.children[1].querySelector('path'),dots:[...env.children[1].querySelectorAll('ellipse')].sort((a,b)=>Number(a.getAttribute('cx'))-Number(b.getAttribute('cx'))),bounds:{...v.envBounds}};
- v.sampleEnv.dots.forEach((dot,i)=>{
-  const h=svg('circle',{cx:dot.getAttribute('cx'),cy:dot.getAttribute('cy'),r:18,class:'hit drag-hit',role:'slider','aria-label':`Sampler envelope point ${i+1}`});
-  h.dataset.sampler='true';v.hits.append(h);let active=null,ball=null;
-  h.addEventListener('pointerdown',e=>{e.preventDefault();awaken();active=e.pointerId;ball=ballState.selectedBall;h.setPointerCapture(active);});
-  h.addEventListener('pointermove',e=>{
-   if(active!==e.pointerId||i===0||ball!==ballState.selectedBall)return;
-   const p=xy(e,v),b=v.sampleEnv.bounds;
-   editEnvelopePoint(ball,'sample',i,(p.x-b.x)/b.w,(b.y+b.h-p.y)/b.h);
-   refreshSampler(v);
-  });
-  const end=()=>active=null;h.addEventListener('pointerup',end);h.addEventListener('pointercancel',end);h.addEventListener('lostpointercapture',end);dot._hit=h;
- });
+ v.sampleEnv=bindEnvelope(v,{path:env.children[1].querySelector('path'),dots:[...env.children[1].querySelectorAll('ellipse')].sort((a,b)=>Number(a.getAttribute('cx'))-Number(b.getAttribute('cx'))),bounds:{...v.envBounds},label:'Sampler envelope',panel:'sampler',
+  edit:(i,x,y)=>{editEnvelopePoint(ballState.selectedBall,'sample',i,x,y);refreshSampler(v);}});
  const moveCircles=[...g[15].querySelectorAll('circle')],moveLines=[...g[15].querySelectorAll('line')];
  const specs=[
   ['move',moveCircles[0],moveLines[0]],['length',moveCircles[1],moveLines[1]],
@@ -83,7 +71,7 @@ function bindSampler(v){
    setSamplerKnob(ballState.selectedBall,key,value);refreshSampler(v);
   };
   const reset=()=>key==='gate'?defaultProp.gate:key==='move'||key==='length'?0:makeSamplerSettings()[key];
-  const h=dragHit(v,{x:cx-r,y:cy-r,w:r*2,h:r*2},`Sampler ${key}`,spec,get,set,{highlight:false,travelMultiplier:r>=48?3:1,reset});
+  const h=dragHit(v,{x:cx-r,y:cy-r,w:r*2,h:r*2},`Sampler ${key}`,spec,get,set,{knob:true,highlight:false,travelMultiplier:r>=48?3:1,reset});
   h.classList.add('knob-hit');h.dataset.sampler='true';
  }
  v.sampleLfoBoxes=[...g[20].querySelectorAll('rect')];
@@ -122,9 +110,7 @@ function refreshSampler(v=views.advanced){
  v.sampleLfoResetHit.setAttribute('aria-pressed',String(s.lfoReset));
  v.sampleReverse.querySelector('path').setAttribute('fill',s.reverse?'#60bc13':'#ffe8a9');
  v.sampleReverseHit.setAttribute('aria-pressed',String(s.reverse));
- const env=v.sampleEnv,b=env.bounds;
- env.dots.forEach((dot,i)=>{const point=s.env[i],x=b.x+point.x*b.w,y=b.y+b.h-point.y*b.h;for(const n of [dot,dot._hit]){n.setAttribute('cx',x);n.setAttribute('cy',y);}});
- env.path.setAttribute('d',adsrPath(s.env,b));
+ drawEnvelope(v.sampleEnv,s.env);
  uiUpdates.samplerWaveform(v);refreshSamplerRecording();
 }
 

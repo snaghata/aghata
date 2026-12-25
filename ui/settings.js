@@ -1,23 +1,23 @@
-import { setRouskChoice, updateTurtleVolume } from '../audio/turtle-sounds.js?h=76c16fe0d3891d7e';
+import { setRouskChoice, updateTurtleVolume } from '../audio/turtle-sounds.js?h=2b5589efd59c310d';
 import { changes, uiUpdates } from '../core/bridge.js?h=680d3db0c957a147';
 import { clamp } from '../core/constants.js?h=cac072f25f71f353';
-import { changeBall } from '../model/ball-controls.js?h=e5c38e64b59e0305';
-import { BALL_APPEARANCES, ballAppearance, appearanceLabel, setBallAppearance } from '../model/ball-appearance.js?h=98de42793a6dc02a';
-import { ballState, defaultProp } from '../model/balls.js?h=7b3601d915f3b083';
-import { normalizeScale } from '../model/music.js?h=9fb74e44ef19b07f';
-import { randomScale } from '../editing/drawing.js?h=d4f18a910281eeeb';
-import { DEFAULT_SETTINGS, DEFAULT_TURTLE_VOLUMES, preferences } from '../model/preferences.js?h=49163d8c1f01b730';
-import { scene } from '../model/scene.js?h=d219b17088bd9ddc';
-import { saveDefaults } from '../storage/defaults.js?h=b3788fb84aa08ff9';
-import { saveTheme, saveTurtleSettings } from '../storage/preferences.js?h=6633078c8217949c';
-import { bindRangeReset, decodeValue, encodeValue, range } from './controls.js?h=4875b6e09e90a9bc';
+import { changeBall } from '../model/ball-controls.js?h=19f9732d3c6262d8';
+import { BALL_APPEARANCES, ballAppearance, appearanceLabel, setBallAppearance } from '../model/ball-appearance.js?h=0ff5469020a4ef90';
+import { ballState, defaultProp } from '../model/balls.js?h=609e2b69bb179cd8';
+import { normalizeScale } from '../model/music.js?h=3cbad25649824f06';
+import { randomScale } from '../editing/drawing.js?h=d07c23dfaab52e0a';
+import { DEFAULT_SETTINGS, DEFAULT_TURTLE_VOLUMES, preferences } from '../model/preferences.js?h=0aea4a600ef4ce3c';
+import { scene } from '../model/scene.js?h=f5fa828e4dc1cbea';
+import { saveDefaults } from '../storage/defaults.js?h=0767dc5002c8aba2';
+import { saveTheme, saveTurtleSettings } from '../storage/preferences.js?h=7a6f949326b115bf';
+import { bindRange, bindRangeReset, decodeValue, encodeValue, range } from './controls.js?h=814169bd6dd020c0';
 import { views } from './session.js?h=2aaf0cef49ae6621';
 import { $, box, svg } from './svg.js?h=02bc7a6934c5b6a0';
-import { bindGyroSettings } from './tilt.js?h=03122e935ad9aa43';
+import { bindGyroSettings } from './tilt.js?h=33c39244c43f269b';
 import { audioRuntime } from '../audio/context.js?h=c35d209509450bc6';
 import { exportSounds, importSounds } from '../storage/sound-backup.js?h=69de8d910f222780';
-import { projectData, restoreProject } from '../storage/projects.js?h=6853310c14350fd1';
-import { applyMaster } from '../audio/master-bus.js?h=27b1628a264e3329';
+import { projectData, restoreProject } from '../storage/projects.js?h=e3a9ded479061ba4';
+import { applyMaster } from '../audio/master-bus.js?h=228dadeb1d970a10';
 
 const scaleKeys=new Map(),scaleGreen='#69bc45',scaleBlackKeys=new Set([1,3,6,8,10]);
 
@@ -95,7 +95,7 @@ function bindBallAppearanceSettings(){
   for(const name of BALL_APPEARANCES)select.add(new Option(appearanceLabel(name),name));
   select.onchange=()=>{
    setBallAppearance(i,select.value);
-   uiUpdates.balls();
+   uiUpdates.balls();uiUpdates.table();
   };
  }
  refreshBallAppearanceSettings();
@@ -111,6 +111,10 @@ function closeOnOutsidePress(dialog){
  dialog.addEventListener('pointerdown',e=>{pressed=outside(e)?e.pointerId:null;if(pressed!==null)e.preventDefault();});
  dialog.addEventListener('pointercancel',()=>{pressed=null;});
  dialog.addEventListener('pointerup',e=>{if(pressed===e.pointerId&&outside(e)){e.preventDefault();dialog.close();}pressed=null;});
+}
+
+function refreshControlDirection(){
+ for(const button of document.querySelectorAll('#settings-controls [data-direction]'))button.setAttribute('aria-pressed',String(preferences[button.dataset.control]===button.dataset.direction));
 }
 
 function bindSettingsEvents(){
@@ -138,7 +142,7 @@ const SETTINGS_OPEN='aghata-settings-open-v1';
 // DEFAULTS: the current settings become the user's own starting point.
 for(const button of document.querySelectorAll('#settings-defaults [data-default]'))button.onclick=()=>{
  const category=button.dataset.default;
- try{saveDefaults(category);uiUpdates.status(`${category.toUpperCase()} DEFAULT SAVED`);}catch{uiUpdates.status('could not save default');}
+ try{saveDefaults(category);uiUpdates.status(category==='colors'?'COLOR DEFAULTS SAVED':`${category.toUpperCase()} DEFAULT SAVED`);}catch{uiUpdates.status('could not save default');}
 };
 
 // ALL SOUNDS: one file with the sample library, kits, presets, settings and
@@ -159,6 +163,9 @@ $('sounds-file').onchange=async e=>{
  catch{uiUpdates.status('could not load backup');}
 };
 $('selection-box').onchange=e=>{preferences.selectionBox=e.target.checked?'keep':'drag';saveTheme();changes.field=true;};
+// CONTROL DIRECTION: knobs and sliders each have their own.
+for(const button of document.querySelectorAll('#settings-controls [data-direction]'))button.onclick=()=>{preferences[button.dataset.control]=button.dataset.direction;saveTheme();refreshControlDirection();};
+refreshControlDirection();
 $('collision-flash').onchange=e=>{preferences.collisionFlash=e.target.value==='on';saveTheme();uiUpdates.balls();};
 $('pan-width').oninput=e=>{preferences.panWidth=Number(e.target.value);$('pan-width-value').textContent=`${preferences.panWidth} %`;saveTheme();};
 for(const key of ['reverb','glue']){
@@ -179,6 +186,7 @@ for(let i=0;i<3;i++){const input=$(`ball-weight-${i}`);input.oninput=e=>{const l
 $('rousk-choice').onchange=e=>{setRouskChoice(e.target.value);saveTurtleSettings();refreshTurtleSettings();};
 $('turtle-restore').onchange=e=>{preferences.restoreAfterTurtle=e.target.checked;saveTurtleSettings();refreshTurtleSettings();};
 for(const kind of ['kak','rousk','kave']){const input=$(`${kind}-volume`);input.oninput=e=>setTurtleVolume(kind,Number(e.target.value)/100);bindRangeReset(input,()=>setTurtleVolume(kind,DEFAULT_TURTLE_VOLUMES[kind]));}
+for(const input of document.querySelectorAll('dialog input[type=range]'))bindRange(input);
 }
 
-export { refreshWeightSettings, setBallWeight, scaleKeys, refreshScaleSettings, openScaleSettings, refreshBatSettings, materialSettings, refreshMaterialSettings, refreshTurtleSettings, setTurtleVolume, bindSettingsEvents, refreshBallAppearanceSettings };
+export { refreshControlDirection, refreshWeightSettings, setBallWeight, scaleKeys, refreshScaleSettings, openScaleSettings, refreshBatSettings, materialSettings, refreshMaterialSettings, refreshTurtleSettings, setTurtleVolume, bindSettingsEvents, refreshBallAppearanceSettings };

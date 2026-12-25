@@ -1,23 +1,25 @@
 import { uiUpdates } from '../core/bridge.js?h=680d3db0c957a147';
-import { appearanceTextureName } from '../model/ball-appearance.js?h=98de42793a6dc02a';
 import { svg } from '../ui/svg.js?h=02bc7a6934c5b6a0';
 
 // A still picture is available while WebGL loads or if the context is lost.
 // Share each SVG image between the balls and the two existing views.
 const stills=new Map();let defs=null;
+// A still in ball radii. Apple and JOULU have room for the stem and the loop.
+const PLAIN_BOX={x:-1,y:-1,size:2},TOP_BOX={x:-1.6,y:-2,size:3.2};
+const stillBox=name=>name==='apple'||name==='joulu'?TOP_BOX:PLAIN_BOX;
+const stillURL=name=>new URL('../assets/balls/'+name+'.png',import.meta.url).href;
 function beginSpriteFrame(view){
  if(defs&&view.root.isConnected&&defs.parentNode!==view.art.defs)view.art.defs.append(defs);
 }
 function spriteResource(name,view){
  if(name==='default')return null;
- name=appearanceTextureName(name);
  const cached=stills.get(name);if(cached)return cached;
  if(!defs)defs=svg('g',{id:'ball-sprite-sources'});
  beginSpriteFrame(view);
- const image=svg('image',{id:'ball-sprite-'+name,x:-1,y:-1,width:2,height:2});
+ const {x,y,size}=stillBox(name),image=svg('image',{id:'ball-sprite-'+name,x,y,width:size,height:size});
  const resource={id:image.id,ready:false};stills.set(name,resource);
  image.addEventListener('load',()=>{resource.ready=true;uiUpdates.balls?.();},{once:true});
- defs.append(image);image.setAttribute('href',new URL('../assets/balls/'+name+'.png',import.meta.url).href);
+ defs.append(image);image.setAttribute('href',stillURL(name));
  return resource;
 }
 function readSpriteSquash(ball,out){
@@ -46,4 +48,4 @@ function refreshSpritePose(art,ball){
   last.spriteX=x;last.spriteY=y;last.spriteAngle=angle;
  }
 }
-export { spriteResource, beginSpriteFrame, readSpriteSquash, refreshSpritePose };
+export { stillBox, stillURL, spriteResource, beginSpriteFrame, readSpriteSquash, refreshSpritePose };

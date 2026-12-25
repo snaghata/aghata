@@ -2,11 +2,12 @@ import { music } from '../core/bridge.js?h=680d3db0c957a147';
 import { clamp } from '../core/constants.js?h=cac072f25f71f353';
 import { segmentPairDistance } from '../geometry/primitives.js?h=d83686ab54ef48a9';
 import { playheadLine } from '../geometry/routes.js?h=acde7b73df32be02';
-import { insideShape, pointBounds, shapeSegments, wrapOffsets } from '../geometry/strokes.js?h=a18e3dee765ce0a6';
-import { flashBall } from '../model/collision-flash.js?h=1b192190b9e313bc';
-import { ballState } from '../model/balls.js?h=7b3601d915f3b083';
-import { wallVelocity } from '../model/music.js?h=9fb74e44ef19b07f';
-import { scene } from '../model/scene.js?h=d219b17088bd9ddc';
+import { insideShape, pointBounds, shapeContact, shapeSegments, wrapOffsets } from '../geometry/strokes.js?h=abf440ebc037a1dc';
+import { flashBall } from '../model/collision-flash.js?h=954852af8490c177';
+import { ballState } from '../model/balls.js?h=609e2b69bb179cd8';
+import { wallVelocity } from '../model/music.js?h=3cbad25649824f06';
+import { radius } from './ball-body.js?h=7bbda63c5e1120d1';
+import { scene } from '../model/scene.js?h=f5fa828e4dc1cbea';
 
 function releasePlayheadContacts(ball){
  for(const voice of ball.head?.contacts.values()||[])if(voice)music.noteOff(ballState.balls.indexOf(ball),voice);
@@ -65,21 +66,39 @@ function playheadContactPan(ball,line,shape){
 
 const playheadOptions={octave:0,pan:0};
 
-function checkPlayheadNotes(ball,index,shapes){
- const head=ball.head,line=playheadLine(ball),contacts=new Map(),held=ball.noteMode==='gate';
+// The notes of everything a bar passes over. A shape sounds when the bar meets
+// it and again only after a parting; `stays` may prolong the meeting. Returns
+// the shapes met now, for the next step.
+function passingNotes(ball,index,shapes,line,previous,held,stays=null){
+ const contacts=new Map();
  for(const shape of shapes){
   if(shape.material!=='note')continue;
-  const contact=playheadContactVolume(line,shape);if(!contact)continue;
-  if(head.contacts.has(shape)){
-   const voice=head.contacts.get(shape);if(held&&voice)music.setContactGain(voice,contact);contacts.set(shape,voice);continue;
+  const contact=playheadContactVolume(line,shape);
+  if(!contact){if(stays&&previous.has(shape)&&stays(ball,shape))contacts.set(shape,null);continue;}
+  if(previous.has(shape)){
+   const voice=previous.get(shape);if(held&&voice)music.setContactGain(voice,contact);contacts.set(shape,voice);continue;
   }
   const velocity=wallVelocity(shape)/127;
   playheadOptions.octave=ball.settings.octave;playheadOptions.pan=playheadContactPan(ball,line,shape);
   const voice=music.noteOn(index,shape.note+ball.settings.octave*12,held?velocity:velocity*contact,ball.settings.gate,held,held?contact:1,playheadOptions);
   contacts.set(shape,held?voice:null);flashBall(ball);
  }
- for(const [shape,voice] of head.contacts)if(!contacts.has(shape)&&voice)music.noteOff(index,voice);
- head.contacts=contacts;
+ for(const [shape,voice] of previous)if(!contacts.has(shape)&&voice)music.noteOff(index,voice);
+ return contacts;
+}
+
+function checkPlayheadNotes(ball,index,shapes){ball.head.contacts=passingNotes(ball,index,shapes,playheadLine(ball),ball.head.contacts,ball.noteMode==='gate');}
+
+// GHOST+ (hit balls): the bar is the ball's own width across its way, so a
+// line sounds as the ball's middle crosses it. The meeting lasts until the
+// whole ball has left: a ball rolling along a line, or turned by another ball
+// on top of it, does not play it over and over.
+const overBall=(ball,shape)=>Boolean(shapeContact(ball,shape,radius(ball)));
+const bar=[{x:0,y:0},{x:0,y:0}];
+function checkGhostNotes(ball,index,shapes){
+ const r=radius(ball),angle=(ball.rollDirection||0)*Math.PI/180,dx=-Math.sin(angle)*r,dy=Math.cos(angle)*r;
+ bar[0].x=ball.x-dx;bar[0].y=ball.y-dy;bar[1].x=ball.x+dx;bar[1].y=ball.y+dy;
+ ball.passing=passingNotes(ball,index,shapes,bar,ball.passing||new Map(),false,overBall);
 }
 
 function setPlayheadNoteMode(ball,mode){
@@ -87,4 +106,4 @@ function setPlayheadNoteMode(ball,mode){
  releasePlayheadContacts(ball);ball.noteMode=mode;
 }
 
-export { setPlayheadNoteMode, releasePlayheadContacts, releaseAllPlayheads, playheadContactVolume, playheadContactPan, checkPlayheadNotes };
+export { setPlayheadNoteMode, releasePlayheadContacts, releaseAllPlayheads, playheadContactVolume, playheadContactPan, checkPlayheadNotes, checkGhostNotes };

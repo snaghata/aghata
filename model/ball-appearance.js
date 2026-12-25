@@ -1,31 +1,18 @@
 // Project-level visual settings. Physics and audio do not consume these.
-// Each "-2d" variant scrolls its base texture flat inside the round mask.
-const BALL_APPEARANCES=Object.freeze([
- 'default','glass','glass-2d','eye','eye-2d','beach','beach-2d','earth','earth-2d',
- 'moon','moon-2d','orange','orange-2d','fur','fur-2d'
-]);
+const BALL_APPEARANCES=Object.freeze(['default','glass','apple','joulu','beach','earth','moon','orange','fur']);
 const ballAppearance=['default','default','default'];
 
-// YARN was replaced by BEACH BALL; saved projects keep their choice.
-const RENAMED={yarn:'beach','yarn-2d':'beach-2d'};
+// Older projects: YARN became BEACH BALL and EYEBALL became APPLE; every flat
+// "-2d" variant opens as the ball it was made from.
+const RENAMED={yarn:'beach',eye:'apple'};
 
 function normalizeAppearance(value){
- value=RENAMED[value]??value;
+ if(typeof value!=='string')return 'default';
+ value=value.replace(/-2d$/,'');value=RENAMED[value]??value;
  return BALL_APPEARANCES.includes(value)?value:'default';
 }
 
-function isFlatAppearance(value){
- return value.endsWith('-2d');
-}
-
-function appearanceTextureName(value){
- return isFlatAppearance(value)?value.slice(0,-3):value;
-}
-
-function appearanceLabel(value){
- const name=appearanceTextureName(value),label=name==='beach'?'BEACH BALL':name.toUpperCase();
- return isFlatAppearance(value)?label+' 2D':label;
-}
+function appearanceLabel(value){return value==='beach'?'BEACH BALL':value.toUpperCase();}
 
 function setBallAppearance(index,value){
  if(Number.isInteger(index)&&index>=0&&index<ballAppearance.length)ballAppearance[index]=normalizeAppearance(value);
@@ -39,4 +26,4 @@ function restoreBallAppearances(saved,balls){
  }
 }
 
-export { BALL_APPEARANCES, ballAppearance, isFlatAppearance, appearanceTextureName, appearanceLabel, setBallAppearance, restoreBallAppearances };
+export { BALL_APPEARANCES, ballAppearance, normalizeAppearance, appearanceLabel, setBallAppearance, restoreBallAppearances };

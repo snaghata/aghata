@@ -1,10 +1,10 @@
 import { clamp } from '../core/constants.js?h=cac072f25f71f353';
 import { wallMotion } from '../geometry/deformation.js?h=587ae78c5fa0de7f';
 import { shapeBoundsOverlap } from '../geometry/primitives.js?h=d83686ab54ef48a9';
-import { collisionOffsets, pointBounds, shapeCentre, shapeSegments, solidWall, strokeContact, strokeNormal } from '../geometry/strokes.js?h=a18e3dee765ce0a6';
-import { scene } from '../model/scene.js?h=d219b17088bd9ddc';
-import { projectJoints, sharesJoint, solveJointVelocities } from './joints.js?h=4b289475a6e311f2';
-import { advanceWalls, flexWall, wallContactCorrection, wallEffectiveInverse, wallImpulse, wallIsMoving, wallMobility, wallReach, wallVelocityAt } from './wall-motion.js?h=131ba21c6298e19c';
+import { collisionOffsets, pointBounds, shapeCentre, shapeSegments, solidWall, strokeContact, strokeNormal } from '../geometry/strokes.js?h=abf440ebc037a1dc';
+import { scene } from '../model/scene.js?h=f5fa828e4dc1cbea';
+import { projectJoints, sharesJoint, solveJointVelocities } from './joints.js?h=5a797aa345703cf2';
+import { advanceWalls, flexWall, wallContactCorrection, wallEffectiveInverse, wallImpulse, wallIsMoving, wallMobility, wallReach, wallVelocityAt } from './wall-motion.js?h=9e0be9c209f26965';
 
 // Only segments inside the other wall's padded bounds can touch it, so the
 // pairwise segment test runs on the overlap region instead of whole walls.

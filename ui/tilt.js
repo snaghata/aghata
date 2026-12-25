@@ -1,7 +1,7 @@
 import { uiUpdates } from '../core/bridge.js?h=680d3db0c957a147';
-import { preferences } from '../model/preferences.js?h=49163d8c1f01b730';
-import { setGravityVector } from '../physics/gravity.js?h=49cd5a7860c7d1e2';
-import { saveTheme } from '../storage/preferences.js?h=6633078c8217949c';
+import { preferences } from '../model/preferences.js?h=0aea4a600ef4ce3c';
+import { setGravityVector } from '../physics/gravity.js?h=2792350831be3fef';
+import { saveTheme } from '../storage/preferences.js?h=7a6f949326b115bf';
 import { $ } from './svg.js?h=02bc7a6934c5b6a0';
 
 // GYRO GRAVITY: the iPad's tilt (deviceorientation beta/gamma) becomes one

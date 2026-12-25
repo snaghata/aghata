@@ -1,15 +1,15 @@
 import { changes, uiActions, uiUpdates } from '../core/bridge.js?h=680d3db0c957a147';
 import { H, W, clamp, clone } from '../core/constants.js?h=cac072f25f71f353';
-import { loadSelectionControls } from './selection.js?h=b8d09e1f946dae62';
-import { editorState, gridStep } from './state.js?h=f5a00ade96c986d5';
-import { clipWallByBite } from '../geometry/cutting.js?h=6c4398ab5e312302';
+import { loadSelectionControls } from './selection.js?h=218b92acbf94af28';
+import { editorState, gridStep } from './state.js?h=9a2180734713b99e';
+import { clipWallByBite } from '../geometry/cutting.js?h=8c392e7d1bbe14c6';
 import { distanceToSegment } from '../geometry/primitives.js?h=d83686ab54ef48a9';
 import { normalizePlayheadPaths, pathGeometry, routeClosed, routePoints } from '../geometry/routes.js?h=acde7b73df32be02';
-import { pointBounds } from '../geometry/strokes.js?h=a18e3dee765ce0a6';
-import { ballState } from '../model/balls.js?h=7b3601d915f3b083';
-import { rememberPlayheadPaths } from '../model/history.js?h=379fe9bc529e3934';
-import { scene } from '../model/scene.js?h=d219b17088bd9ddc';
-import { placePlayheadOnRoute, replacePlayheadPaths, resetPlayhead } from '../physics/playhead.js?h=87cf66e9491ee83c';
+import { pointBounds } from '../geometry/strokes.js?h=abf440ebc037a1dc';
+import { ballState } from '../model/balls.js?h=609e2b69bb179cd8';
+import { rememberPlayheadPaths } from '../model/history.js?h=e4c4b96dca2cff9c';
+import { scene } from '../model/scene.js?h=f5fa828e4dc1cbea';
+import { placePlayheadOnRoute, replacePlayheadPaths, resetPlayhead } from '../physics/playhead.js?h=3e5fef22a7f5df21';
 
 function appendPlayheadPath(index,points){
  const [path]=normalizePlayheadPaths([points]);if(!path)return false;
@@ -17,9 +17,10 @@ function appendPlayheadPath(index,points){
 }
 
 function closestVisibleRoute(point,tolerance=15){
+ if(!scene.routesVisible)return null;
  let best=null,minimum=tolerance;
  for(const [ballIndex,ball] of ballState.balls.entries()){
-  if(ball.playMode!=='playhead'||!ball.pathsVisible)continue;
+  if(ball.playMode!=='playhead')continue;
   for(const [routeIndex,route] of ball.paths.entries()){
    const geometry=pathGeometry(route,ball.pathMode);
    for(const segment of geometry.segments){
@@ -63,10 +64,10 @@ function erasePlayheadCircle(p,r){
  replacePlayheadPaths(ball,remaining);uiUpdates.balls();changes.field=true;
 }
 
-function setPathVisibility(ball,visible){ball.pathsVisible=visible;changes.field=true;}
+function setRoutesVisible(visible){scene.routesVisible=visible;changes.field=true;}
 function clearPlayheadPaths(index){
  const ball=ballState.balls[index];if(!ball.paths.length)return false;
  rememberPlayheadPaths(index);replacePlayheadPaths(ball,[]);changes.field=true;return true;
 }
 
-export { setPathVisibility, clearPlayheadPaths, appendPlayheadPath, closestVisibleRoute, startRouteMove, movePlayheadRoute, erasePlayheadCircle };
+export { setRoutesVisible, clearPlayheadPaths, appendPlayheadPath, closestVisibleRoute, startRouteMove, movePlayheadRoute, erasePlayheadCircle };

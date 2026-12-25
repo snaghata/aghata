@@ -2,10 +2,10 @@ import { sounds } from '../audio/patches.js?h=3fe9c8a8a1a37b76';
 import { normalizeDrumKit } from '../audio/drum-kit.js?h=f53f73627fecb76b';
 import { setBallSample } from '../audio/sample-files.js?h=078ae3af66a9ba33';
 import { audioEvents } from '../core/bridge.js?h=680d3db0c957a147';
-import { scene } from '../model/scene.js?h=d219b17088bd9ddc';
-import { applyDrumKit, loadDrumKit } from './drum-kits.js?h=bd2e08e6489fbfee';
-import { applyInstrumentPreset, loadInstrumentPreset, readPresets } from './presets.js?h=15ed2edda8186779';
-import { defaultSampler } from './defaults.js?h=b3788fb84aa08ff9';
+import { scene } from '../model/scene.js?h=f5fa828e4dc1cbea';
+import { applyDrumKit, loadDrumKit } from './drum-kits.js?h=0d0f0891b3bc634a';
+import { applyInstrumentPreset, loadInstrumentPreset, readPresets } from './presets.js?h=f640f2ada3064be9';
+import { defaultSampler } from './defaults.js?h=0767dc5002c8aba2';
 import { listLibraryKits, listLibrarySamples, readLibraryKit, readLibrarySample } from './sample-library.js?h=6a1a810813ef8108';
 import { listSamulisSounds, readSamulisKit, readSamulisPreset, readSamulisSample } from './samulis-sounds.js?h=1d8ff28f13174723';
 

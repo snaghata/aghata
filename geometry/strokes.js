@@ -2,7 +2,7 @@ import { H, W } from '../core/constants.js?h=cac072f25f71f353';
 import { shapePoints, wallMotion } from './deformation.js?h=587ae78c5fa0de7f';
 import { rebaseJoints } from './joint-frames.js?h=7c11887084f1ccac';
 import { distanceToSegment, segmentClosest, segmentsWithin, segmentIntersectsRect, segmentOutsideCircle, wrapCoordinate } from './primitives.js?h=d83686ab54ef48a9';
-import { scene } from '../model/scene.js?h=d219b17088bd9ddc';
+import { scene } from '../model/scene.js?h=f5fa828e4dc1cbea';
 
 // All callers treat offsets and segment arrays as read-only geometry views.
 const zeroOffsets=[{x:0,y:0}];
